@@ -1,0 +1,187 @@
+/* 랜딩 전용. 폰 한 열이 기본, 900px 부터 보드 구도 (docs/design/2026-10-07 L1~L6) */
+.land { background: var(--surface); overflow-x: clip; }
+.land-nav { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; max-width: 1200px; margin-inline: auto; }
+.land-nav .brand { font-size: 24px; font-weight: 900; }
+.land-nav .row { gap: 16px; font-weight: 600; flex-wrap: nowrap; }
+.land-nav .row > .btn { flex: none; padding-inline: 18px; }
+.land-nav a { white-space: nowrap; }
+.land .center { text-align: center; justify-items: center; }
+.land-section { padding: 56px 20px; max-width: 1200px; margin-inline: auto; display: grid; gap: 18px; }
+.land-h2 { font-size: clamp(30px, 7vw, 48px); font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; }
+.h2-icon { display: inline-block; width: 1.5em; height: auto; margin-left: 0.25em; vertical-align: -0.3em; filter: drop-shadow(0 6px 8px rgb(47 91 255 / 0.25)); }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: 14px; }
+.tags span { padding: 6px 14px; border-radius: var(--radius-pill); background: var(--bg); }
+
+/* 떠 있는 그림 — 색 그림자로 바닥에서 띄우고 천천히 오르내린다 (translate 는 rotate 와 따로 논다) */
+.float { position: absolute; height: auto; filter: drop-shadow(0 20px 22px rgb(47 91 255 / 0.22)); animation: bob 6s ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -10px; } }
+
+/* 1. 히어로 — 파스텔 덩어리 세 개 위에 글자와 폰 */
+.hero { position: relative; display: grid; gap: 20px; padding: 20px 20px 56px; max-width: 1200px; margin-inline: auto; isolation: isolate; }
+.hero::before { content: ""; position: absolute; z-index: -1; top: -120px; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; background-repeat: no-repeat;
+  background-image: radial-gradient(ellipse 30% 21% at 0% 63%, var(--butter) 0 99%, transparent 100%), radial-gradient(ellipse 56% 15% at 74% 0%, var(--sky) 0 99%, transparent 100%), radial-gradient(ellipse 30% 24% at 100% 80%, var(--blush) 0 99%, transparent 100%); }
+.hero-text { display: grid; gap: 10px; justify-items: start; padding-top: 28px; }
+/* 소개 문구는 보드처럼 두 줄로 — 「반려견 영양관리」에서 끊기도록 폭을 글자 수로 잡는다 */
+.hero-kicker { font-weight: 900; font-size: clamp(32px, 9vw, 60px); line-height: 1.2; letter-spacing: -0.03em; max-width: 6.6em; word-break: keep-all; }
+.hero-title { font-size: clamp(72px, 21vw, 136px); font-weight: 900; line-height: 1.05; color: var(--accent); letter-spacing: -0.05em; margin-left: -0.03em; }
+.hero-sub { font-size: clamp(17px, 4.4vw, 22px); color: var(--muted); margin-bottom: 10px; }
+.hero-text .btn { min-height: 56px; padding-inline: 28px; font-size: 17px; box-shadow: inset 0 0 0 2px var(--accent), 0 10px 24px rgb(47 91 255 / 0.16); }
+.hero-art { position: relative; height: 440px; width: 100%; max-width: 400px; margin-inline: auto; display: grid; place-items: center; }
+.hero-art .phone { z-index: 1; }
+.hero-art .float { z-index: 2; }
+.f-bag { z-index: 0 !important; right: 1%; top: 2%; width: 27%; rotate: 9deg; filter: drop-shadow(0 20px 22px rgb(183 121 31 / 0.25)); animation-delay: -2s; }
+.f-bowl { left: -3%; bottom: 7%; width: 43%; rotate: -8deg; animation-delay: -1s; }
+.f-scale { right: -2%; bottom: 0; width: 33%; rotate: 6deg; animation-delay: -3s; }
+.f-kibble { left: 6%; top: 16%; width: 15%; rotate: -20deg; filter: drop-shadow(0 10px 10px rgb(183 121 31 / 0.3)); animation-delay: -4s; }
+.f-kibble2 { right: 30%; bottom: -3%; width: 11%; rotate: 70deg; filter: drop-shadow(0 10px 10px rgb(183 121 31 / 0.3)); animation-delay: -2.5s; }
+
+/* 폰 목업 */
+.phone { --rim: color-mix(in srgb, var(--accent) 18%, var(--surface)); position: relative; width: 210px; border-radius: 38px; padding: 11px; background: linear-gradient(145deg, var(--surface) 30%, var(--accent-soft)); box-shadow: 0 0 0 2px var(--rim), inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--rim), 0 30px 50px rgb(47 91 255 / 0.24), 0 8px 16px rgb(17 24 39 / 0.08); }
+.phone-tilt { transform: rotate(-8deg); }
+.phone-notch { width: 60px; height: 6px; border-radius: 6px; background: var(--rim); margin: 6px auto 10px; }
+.phone-screen { border-radius: 28px; background: var(--bg); padding: 16px 12px; display: grid; gap: 10px; justify-items: center; align-content: start; text-align: center; font-size: 13px; color: var(--ink); }
+.hero-art .phone-screen { padding-block: 18px 34px; gap: 12px; }
+.mock-row { display: block; width: 100%; height: 12px; border-radius: 6px; background: var(--line); }
+.mock-row.short { width: 60%; justify-self: start; }
+.mock-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; border-radius: 12px; background: var(--surface); font-size: 12.5px; white-space: nowrap; }
+.mock-code { font-size: 22px; letter-spacing: 0.12em; padding: 12px 14px; border-radius: 14px; background: var(--accent-soft); width: 100%; }
+.phone-screen .btn { width: 100%; font-size: 13px; padding-inline: 8px; }
+.mock-search { width: 100%; text-align: left; padding: 9px 14px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+
+/* 2 · 3. 기능 카드 — 글과 그림이 위, 키워드, 아래로 잘린 폰 */
+.land-band { position: relative; isolation: isolate; }
+.land-band-tint { background: var(--bg); }
+.land-band-tint .tags span { background: var(--surface); }
+.land-band-plain::after { content: ""; position: absolute; z-index: -1; right: -110px; bottom: -60px; width: min(70vw, 560px); aspect-ratio: 1.45; border-radius: 62% 38% 46% 54% / 58% 52% 48% 42%; background: var(--butter); }
+.fcards { display: grid; gap: 16px; grid-template-columns: 1fr; }
+.fcard { background: var(--bg); border-radius: 32px; padding: 26px 22px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto 1fr; column-gap: 8px; row-gap: 6px; overflow: hidden; min-width: 0; }
+.land-band-tint .fcard { background: var(--surface); box-shadow: var(--shadow); }
+.land-band-plain .fcard { box-shadow: inset 0 0 0 1px var(--line); }
+.fcard > p { grid-column: 1; font-size: 18px; font-weight: 700; line-height: 1.45; letter-spacing: -0.02em; word-break: keep-all; }
+.fcard-icon { grid-column: 2; grid-row: 1; align-self: start; width: 84px; height: 78px; object-fit: contain; rotate: 8deg; filter: drop-shadow(0 12px 14px rgb(47 91 255 / 0.25)); }
+.kw { grid-column: 1 / -1; font-size: 30px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.2; }
+.kw-accent { color: var(--accent); } .kw-orange { color: var(--kw-orange); } .kw-green { color: var(--kw-green); } .kw-toxic { color: var(--toxic); }
+.fcard .phone { grid-column: 1 / -1; justify-self: center; align-self: end; width: min(100%, 250px); margin-top: 20px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 0; box-shadow: 0 0 0 2px var(--rim), inset 0 0 0 2px var(--surface), inset 0 0 0 3px var(--rim), 0 -6px 30px rgb(47 91 255 / 0.12); }
+.fcard .phone-screen { min-height: 150px; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+
+/* 4. 세 단계 — 하늘색 덩어리 위에 받침대 셋 */
+.land-sky { position: relative; isolation: isolate; }
+.land-sky::before { content: ""; position: absolute; z-index: -1; inset: 16% -30% 6%; border-radius: 46% 54% 50% 50% / 30% 34% 66% 70%; background: var(--sky); opacity: 0.6; }
+.land-sky::after { content: ""; position: absolute; z-index: -1; left: -70px; top: 8%; width: 150px; height: 46%; border-radius: 0 60% 60% 0 / 0 50% 50% 0; background: var(--blush); }
+.steps { list-style: none; margin: 12px auto 0; padding: 0; display: grid; gap: 40px; width: 100%; max-width: 1040px; }
+.steps li { display: grid; gap: 6px; justify-items: center; text-align: center; }
+.step-art { position: relative; width: 210px; height: 190px; display: grid; place-items: center; align-items: end; padding-bottom: 34px; margin-bottom: 6px; }
+.step-art::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 84px; border-radius: 50%; background: linear-gradient(var(--surface), var(--accent-soft)); box-shadow: 0 14px 0 -2px var(--sky), 0 30px 30px rgb(47 91 255 / 0.18); }
+.step-art img { position: relative; max-height: 150px; width: auto; max-width: 150px; filter: drop-shadow(0 12px 12px rgb(47 91 255 / 0.22)); }
+.step-name { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; display: flex; align-items: center; gap: 12px; line-height: 1.1; }
+.step-n { font-size: 56px; color: var(--accent); }
+
+/* 5. 원칙 — 파란 면, 흰 카드가 아래 경계에 걸친다 */
+/* flow-root: 카드의 음수 아래 여백이 파란 면 밖으로 새지 않고, 카드만 경계 아래로 삐져나오게 */
+.land-blue { position: relative; z-index: 1; isolation: isolate; display: flow-root; background: var(--accent); color: var(--accent-ink); padding: 64px 20px 0; margin-top: 24px; }
+.land-blue::before { content: ""; position: absolute; z-index: -1; inset: 0; background-repeat: no-repeat;
+  background-image: radial-gradient(ellipse 30% 22% at 52% 0%, rgb(255 255 255 / 0.14) 0 99%, transparent 100%), radial-gradient(ellipse 34% 30% at 0% 74%, rgb(255 255 255 / 0.1) 0 99%, transparent 100%), radial-gradient(ellipse 22% 34% at 100% 44%, rgb(255 255 255 / 0.12) 0 99%, transparent 100%); }
+.land-blue-top { max-width: 1200px; margin-inline: auto; display: grid; gap: 12px; justify-items: start; }
+.land-blue-top h2 { font-size: clamp(38px, 10vw, 72px); font-weight: 900; line-height: 1.15; letter-spacing: -0.04em; }
+.land-blue-top p { opacity: 0.85; margin-top: 14px; font-size: clamp(16px, 4vw, 20px); }
+.land-blue-top img { justify-self: center; width: min(62%, 300px); height: auto; rotate: -8deg; filter: drop-shadow(0 24px 30px rgb(17 24 39 / 0.3)); }
+.pcards { position: relative; max-width: 1200px; margin: 24px auto -72px; display: grid; gap: 14px; grid-template-columns: 1fr; color: var(--ink); }
+.pcards .card { gap: 6px; padding: 24px; box-shadow: 0 18px 40px rgb(47 91 255 / 0.16); }
+.pcards .card img { width: 76px; height: 76px; object-fit: contain; margin-bottom: 8px; filter: drop-shadow(0 10px 10px rgb(47 91 255 / 0.22)); }
+.pcards h3 { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+
+/* 6. 마무리 + 바닥글 */
+.closing-wrap { position: relative; isolation: isolate; padding-top: 72px; }
+.closing-wrap::before { content: ""; position: absolute; z-index: -1; inset: 0; background-repeat: no-repeat;
+  background-image: radial-gradient(ellipse 26% 34% at 0% 62%, var(--butter) 0 99%, transparent 100%), radial-gradient(ellipse 30% 34% at 100% 64%, var(--blush) 0 99%, transparent 100%); }
+.closing { padding-block: 150px 150px; }
+.closing .land-h2 { font-size: clamp(34px, 9vw, 64px); }
+.closing .btn { min-height: 60px; padding: 0 30px 0 14px; font-size: 18px; gap: 12px; margin-top: 10px; box-shadow: 0 14px 28px rgb(47 91 255 / 0.3); }
+.g-chip { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--surface); }
+.closing-art { position: absolute; inset: 72px 0 0; max-width: 1200px; margin-inline: auto; pointer-events: none; }
+.c-notebook { left: 7%; top: 3%; width: 84px; rotate: -14deg; animation-delay: -1s; }
+.c-bag { right: 9%; top: 2%; width: 64px; rotate: 10deg; filter: drop-shadow(0 20px 22px rgb(183 121 31 / 0.25)); animation-delay: -3s; }
+.c-bowl { left: 5%; bottom: 3%; width: 120px; rotate: 10deg; animation-delay: -2s; }
+.c-scale { right: 6%; bottom: 2%; width: 100px; rotate: 8deg; animation-delay: -4s; }
+.c-kibble { left: 46%; bottom: 5%; width: 44px; rotate: 30deg; filter: drop-shadow(0 10px 10px rgb(183 121 31 / 0.3)); }
+.land-foot { border-top: 1px solid var(--line); padding: 28px 20px 44px; max-width: 1200px; margin-inline: auto; display: grid; gap: 14px; }
+.land-foot .row { gap: 8px 18px; }
+.land-foot a { text-decoration: underline; }
+
+@media (min-width: 640px) {
+  .fcards { grid-template-columns: repeat(2, 1fr); }
+  .pcards { grid-template-columns: repeat(3, 1fr); }
+  .pcards .card { padding: 28px; }
+}
+
+@media (min-width: 900px) {
+  .land-nav { padding: 22px 32px; }
+  .land-nav .brand { font-size: 28px; }
+  .land-section { padding: 88px 32px; gap: 22px; }
+  .hero { grid-template-columns: 1fr 1fr; align-items: center; gap: 24px; padding: 40px 32px 110px; }
+  .hero::before { background-image: radial-gradient(ellipse 6.5% 48% at 0% 54%, var(--butter) 0 99.6%, transparent 100%), radial-gradient(ellipse 22% 24% at 44% 0%, var(--sky) 0 99.6%, transparent 100%), radial-gradient(ellipse 12% 54% at 100% 54%, var(--blush) 0 99.6%, transparent 100%); }
+  .hero-text { padding: 0 0 0 8%; gap: 14px; }
+  .hero-text .btn { min-height: 64px; padding-inline: 34px; font-size: 19px; margin-top: 6px; }
+  .hero-art { height: 600px; max-width: 560px; }
+  .hero-art .phone { width: 262px; }
+  .hero-art .phone-screen { padding-block: 26px 70px; gap: 16px; font-size: 14px; }
+  .fcards-4 { grid-template-columns: repeat(4, 1fr); }
+  /* 글은 늘 세 줄 높이 · 폰 화면도 같은 높이 — 카드마다 내용이 달라도 키워드와 폰이 한 줄에 선다 */
+  .fcard > p { font-size: 16px; min-height: 4.35em; }
+  .fcard .phone-screen { min-height: 190px; }
+  .kw { font-size: 28px; }
+  .fcard-icon { width: 64px; height: 70px; }
+  /* 두 장짜리는 넓은 카드 — 왼쪽에 글·키워드·큰 그림, 오른쪽에 폰 */
+  .fcards-2 .fcard { grid-template-columns: minmax(0, 1fr) 270px; padding: 36px 36px 0; column-gap: 20px; }
+  .fcards-2 .fcard > p { grid-column: 1 / -1; font-size: 21px; min-height: 0; }
+  .fcards-2 .kw { font-size: 42px; }
+  .fcards-2 .fcard-icon { grid-column: 1; grid-row: 3; align-self: center; justify-self: center; width: 170px; height: 170px; }
+  .fcards-2 .phone { grid-column: 2; grid-row: 3; width: 100%; margin-top: 18px; }
+  .fcards-2 .phone-screen { min-height: 210px; padding-top: 24px; gap: 14px; }
+  .land-sky::before { inset: 14% 12% 4% 16%; opacity: 0.65; }
+  .land-sky::after { width: 110px; left: -30px; }
+  .steps { grid-template-columns: repeat(3, 1fr); align-items: end; margin-top: 110px; gap: 20px; }
+  .steps li { justify-items: start; text-align: left; width: fit-content; margin-inline: auto; }
+  /* 단계 사이 점선 — 다음 받침대 쪽으로 휘어 올라간다 */
+  .steps li { position: relative; }
+  .steps li:not(:last-child)::after { content: ""; position: absolute; left: calc(100% - 10px); top: 150px; width: 96px; height: 44px; border-bottom: 4px dotted var(--accent); border-right: 4px dotted var(--accent); border-bottom-right-radius: 100%; opacity: 0.75; }
+  .steps li:nth-child(2) { transform: translateY(-56px); }
+  .steps li:nth-child(3) { transform: translateY(-112px); }
+  .step-art { width: 260px; height: 230px; padding-bottom: 42px; margin-bottom: 14px; }
+  .step-art::before { height: 104px; }
+  .step-art img { max-height: 180px; max-width: 180px; }
+  .step-name { font-size: 34px; }
+  .step-n { font-size: 76px; }
+  .land-blue { padding: 96px 32px 0; }
+  .land-blue-top { grid-template-columns: 1.3fr 1fr; align-items: center; padding-left: 4%; }
+  .land-blue-top img { width: min(100%, 380px); }
+  .pcards { margin: 56px auto -96px; gap: 20px; }
+  .pcards .card img { width: 92px; height: 92px; }
+  .closing-wrap { padding-top: 96px; }
+  .closing-wrap::before { background-image: radial-gradient(ellipse 11% 40% at 0% 60%, var(--butter) 0 99.6%, transparent 100%), radial-gradient(ellipse 11% 40% at 100% 60%, var(--blush) 0 99.6%, transparent 100%); }
+  .closing { padding-block: 130px 150px; }
+  .closing-art { inset: 96px 0 0; }
+  .c-notebook { left: 16%; top: 14%; width: 150px; }
+  .c-bag { right: 15%; top: 12%; width: 124px; }
+  .c-bowl { left: 11%; bottom: 14%; width: 210px; }
+  .c-scale { right: 12%; bottom: 12%; width: 180px; }
+  .c-kibble { left: 31%; bottom: 20%; width: 56px; }
+  .land-foot { grid-template-columns: 1fr auto auto; align-items: center; gap: 40px; padding: 32px 32px 48px; }
+}
+
+/* 2026-10-13 — 세 단계의 화면 조각 · 「어떻게 쓰나요」 */
+html { scroll-behavior: smooth; }
+.land-how { display: none; }
+.step-piece { display: grid; gap: 6px; justify-items: stretch; width: 210px; margin-top: 10px; padding: 14px 16px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); text-align: left; }
+.step-piece .mock-line { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+.step-pill { min-height: 38px; font-size: 14px; }
+.step-big { font-size: 26px; color: var(--accent); letter-spacing: -0.02em; }
+@media (min-width: 900px) { .land-how { display: inline; } .step-piece { width: 230px; } }
+
+/* 기능 카드의 작은 화면 — 실제 화면과 같은 모양으로 */
+.mock-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--accent); }
+.mock-dot-treat { background: var(--toxic); opacity: 0.6; }
+.mock-warn { display: grid; gap: 2px; width: 100%; padding: 9px 10px; border-radius: 12px; border-left: 5px solid var(--toxic); background: var(--toxic-soft); text-align: left; font-size: 12.5px; }
+.mock-codebox { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 2px dashed var(--line); background: var(--surface); text-align: left; font-size: 12px; }
+.mock-codebox b { font-size: 20px; letter-spacing: 0.14em; }
+.mock-picked { box-shadow: inset 0 0 0 1.5px var(--accent); background: var(--accent-soft); }

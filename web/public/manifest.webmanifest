@@ -1,0 +1,16 @@
+{
+  "name": "견강하게",
+  "short_name": "견강하게",
+  "description": "성분표 숫자로 우리 개 하루 권장 열량과 먹인 열량을 비교하는 반려견 영양관리 웹 서비스",
+  "lang": "ko",
+  "start_url": "/today",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#2f5bff",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

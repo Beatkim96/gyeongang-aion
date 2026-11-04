@@ -1,0 +1,33 @@
+{
+  "name": "gyeongang-functions",
+  "private": true,
+  "engines": {
+    "node": "22"
+  },
+  "main": "lib/index.js",
+  "scripts": {
+    "prebuild": "node scripts/genData.mjs",
+    "build": "tsc",
+    "pretest": "node scripts/genData.mjs",
+    "test": "tsc && node --test \"test/*.test.mjs\"",
+    "try": "tsc && node scripts/try-label.mjs",
+    "metrics": "tsc && node scripts/metrics.mjs",
+    "seed:official": "tsc && node scripts/seedOfficialFoods.mjs",
+    "serve": "npm run build && firebase emulators:start",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-gyeongang \"node --test test/rules.test.mjs\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.129.0",
+    "firebase-admin": "^13.0.0",
+    "firebase-functions": "^6.4.0",
+    "sharp": "^0.35.5",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^5.0.2",
+    "google-auth-library": "^10.9.1",
+    "typescript": "^5.7.0"
+  }
+}

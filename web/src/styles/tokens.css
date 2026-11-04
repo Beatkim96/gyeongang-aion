@@ -1,0 +1,57 @@
+/* 색 · 글꼴 · 간격 · 모서리 — 값은 여기 한 곳에만. 화면 파일에 색 값을 직접 쓰지 않는다. (10/7 보드) */
+:root {
+  /* only light — 폰 브라우저(삼성 인터넷 등)가 밝은 화면을 제멋대로 어둡게 칠하지 않게. 어두운 화면은 아래 우리 값으로만 */
+  color-scheme: only light;
+  --accent: #2f5bff;
+  --accent-ink: #ffffff;
+  --accent-soft: #e8eeff;
+  --butter: #fff1a8;
+  --sky: #cfe6ff;
+  --blush: #ffd9e1;
+  --bg: #f7f6f3;
+  --surface: #ffffff;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e8ef;
+  /* 의미색 — 포인트 색과 별개. 독성과 주의는 반드시 다른 색 */
+  --toxic: #e5484d;
+  --toxic-soft: #ffe3e6;
+  --caution: #b7791f;
+  --caution-soft: #fff3d6;
+  --on-strong: #ffffff; /* 독성·주의 뱃지처럼 진한 색 위의 글자 */
+  /* 랜딩 카드 키워드 전용 */
+  --kw-orange: #ff8a3d;
+  --kw-green: #22b573;
+  --radius-card: 28px;
+  --radius-input: 16px;
+  --radius-pill: 999px;
+  --shadow: 0 6px 24px rgb(17 24 39 / 0.06);
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --gap: 16px;
+  --tabbar-h: 64px;
+}
+
+/* 어둡게 보기 — 사용자가 골랐을 때만 (기본은 밝게, 2026-10-13 진기 결정). 고른 값은 lib/theme.ts 가 <html data-theme> 에 적는다.
+   파스텔 세 가지는 어두운 바탕에서 눈부시지 않게 채도를 낮춘 짙은 색으로 */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --accent: #4f74ff;
+  --accent-ink: #ffffff;
+  --accent-soft: #1b2548;
+  --butter: #4a3e14;
+  --sky: #15305c;
+  --blush: #4b1f2c;
+  --bg: #111317;
+  --surface: #1c1f25;
+  --ink: #f2f3f5;
+  --muted: #a4a9b4;
+  --line: #2f333b;
+  --toxic: #ff6b70;
+  --toxic-soft: #3b1a1e;
+  --caution: #e3a53d;
+  --caution-soft: #3a2c10;
+  --on-strong: #15171b;
+  --kw-orange: #ff9d5c;
+  --kw-green: #3fcf8e;
+  --shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+}
