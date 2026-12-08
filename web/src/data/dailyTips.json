@@ -1,0 +1,692 @@
+[
+ {
+  "id": "tip-001",
+  "kind": "tip",
+  "text": "산책길에 냄새 맡을 시간을 넉넉히 줘. 나무 밑동 하나에도 소식이 가득하거든.",
+  "season": null
+ },
+ {
+  "id": "tip-002",
+  "kind": "tip",
+  "text": "「가서 맡아」 같은 신호를 정해 줘. 언제 마음껏 맡아도 되는지 내가 알 수 있거든.",
+  "season": null
+ },
+ {
+  "id": "tip-003",
+  "kind": "tip",
+  "text": "줄 느슨하게 잘 걸었을 땐 냄새 맡기 시간을 상으로 줘. 그게 나한텐 최고의 간식이야!",
+  "season": null
+ },
+ {
+  "id": "tip-004",
+  "kind": "tip",
+  "text": "외출할 땐 목줄이나 가슴줄 길이를 2m 이내로 잡아 줘. 다 같이 지키는 약속이야.",
+  "season": null
+ },
+ {
+  "id": "tip-005",
+  "kind": "tip",
+  "text": "나갈 땐 목줄, 인식표, 배변봉투 세 가지 챙겼는지 확인해 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-006",
+  "kind": "tip",
+  "text": "내 응가는 그 자리에서 바로 주워 줘. 그래야 다음 산책길도 다 같이 기분 좋아.",
+  "season": null
+ },
+ {
+  "id": "tip-007",
+  "kind": "tip",
+  "text": "어린 강아지 줄 연습은 길게 풀리는 자동 줄보다 가벼운 고정 줄이 좋대.",
+  "season": null
+ },
+ {
+  "id": "tip-008",
+  "kind": "tip",
+  "text": "산책 전에 바닥에 손을 10초 대 봐. 손이 뜨거우면 내 발바닥도 뜨거워!",
+  "season": "summer"
+ },
+ {
+  "id": "tip-009",
+  "kind": "tip",
+  "text": "더운 날엔 이른 아침이나 저녁에 걷자. 한낮 아스팔트는 너무 뜨겁거든.",
+  "season": "summer"
+ },
+ {
+  "id": "tip-010",
+  "kind": "tip",
+  "text": "여름 산책은 풀밭이나 그늘진 길로 골라 줘. 발바닥이 훨씬 편해.",
+  "season": "summer"
+ },
+ {
+  "id": "tip-011",
+  "kind": "tip",
+  "text": "더운 날엔 시원한 물이랑 쉴 수 있는 그늘을 늘 곁에 둬 줘.",
+  "season": "summer"
+ },
+ {
+  "id": "tip-012",
+  "kind": "tip",
+  "text": "여름이라고 털을 바짝 밀진 말아 줘. 털이 더위랑 햇볕을 막아 주거든.",
+  "season": "summer"
+ },
+ {
+  "id": "tip-013",
+  "kind": "tip",
+  "text": "수영하고 나면 몸을 맑은 물로 헹궈 줘. 염소나 소금기가 남아 있거든.",
+  "season": "summer"
+ },
+ {
+  "id": "tip-014",
+  "kind": "tip",
+  "text": "비 오는 날엔 몸에 잘 맞는 방수 옷 입고 나가면 덜 젖어.",
+  "season": "rainy"
+ },
+ {
+  "id": "tip-015",
+  "kind": "tip",
+  "text": "비 오는 날 산책은 짧게 하고, 대신 집에서 냄새 찾기 놀이 하자!",
+  "season": "rainy"
+ },
+ {
+  "id": "tip-016",
+  "kind": "tip",
+  "text": "겨울 산책은 길게 한 번보다 짧게 여러 번이 좋아.",
+  "season": "winter"
+ },
+ {
+  "id": "tip-017",
+  "kind": "tip",
+  "text": "눈길이나 염화칼슘 밟고 오면 발을 씻고 보습해 줘. 발바닥이 따끔하거든.",
+  "season": "winter"
+ },
+ {
+  "id": "tip-018",
+  "kind": "tip",
+  "text": "겨울 산책 후엔 발이랑 배를 닦고 말려 줘. 발바닥 사이 눈뭉치도 떼 주고!",
+  "season": "winter"
+ },
+ {
+  "id": "tip-019",
+  "kind": "tip",
+  "text": "눈 오는 날엔 줄을 꼭 잡아 줘. 눈밭에선 나도 냄새를 놓쳐서 길을 잃을 수 있어.",
+  "season": "winter"
+ },
+ {
+  "id": "tip-020",
+  "kind": "tip",
+  "text": "털 짧은 친구는 겨울에 목까지 올라오는 옷이 있으면 따뜻해.",
+  "season": "winter"
+ },
+ {
+  "id": "tip-021",
+  "kind": "tip",
+  "text": "추운 날엔 밖에서 목욕하지 말자. 따뜻한 실내에서 해 줘.",
+  "season": "winter"
+ },
+ {
+  "id": "tip-022",
+  "kind": "tip",
+  "text": "겨울엔 바닥에서 살짝 떨어진, 바람 안 드는 잠자리가 좋아.",
+  "season": "winter"
+ },
+ {
+  "id": "tip-023",
+  "kind": "tip",
+  "text": "발톱은 대부분 3~4주마다 다듬어야 해. 많이 걷는지에 따라 달라!",
+  "season": null
+ },
+ {
+  "id": "tip-024",
+  "kind": "tip",
+  "text": "발톱깎이는 처음엔 냄새만 맡게 하고 간식 줘. 하루에 한 단계씩 가자.",
+  "season": null
+ },
+ {
+  "id": "tip-025",
+  "kind": "tip",
+  "text": "처음엔 발톱 하나만 끝을 살짝 깎고 끝내도 돼. 다음 날은 두 개!",
+  "season": null
+ },
+ {
+  "id": "tip-026",
+  "kind": "tip",
+  "text": "발톱은 끝만 조금씩 곧게 잘라 줘. 휘어진 곳을 넘기면 안 돼.",
+  "season": null
+ },
+ {
+  "id": "tip-027",
+  "kind": "tip",
+  "text": "양치 연습은 칫솔 없이 손가락으로 이랑 잇몸 만지는 것부터 시작하자.",
+  "season": null
+ },
+ {
+  "id": "tip-028",
+  "kind": "tip",
+  "text": "강아지 치약은 칫솔에 바르기 전에 손가락에 묻혀서 먼저 맛보게 해 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-029",
+  "kind": "tip",
+  "text": "양치는 윗니 앞쪽부터! 이 안쪽은 내가 바깥쪽에 익숙해진 다음에 해 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-030",
+  "kind": "tip",
+  "text": "빗질은 대부분 일주일에 몇 번이면 충분해. 털 긴 친구는 매일 해 주면 좋고!",
+  "season": null
+ },
+ {
+  "id": "tip-031",
+  "kind": "tip",
+  "text": "목욕을 너무 자주 하면 피부 기름이 빠져. 사이사이엔 젖은 수건으로 닦아 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-032",
+  "kind": "tip",
+  "text": "샴푸는 강아지용 순한 걸로, 목에서 뒤쪽으로 발라 줘. 헹굼은 남김없이!",
+  "season": null
+ },
+ {
+  "id": "tip-033",
+  "kind": "tip",
+  "text": "귀가 젖으면 잘 말려 줘. 귀 안쪽 깊숙이는 아무것도 넣지 말고!",
+  "season": null
+ },
+ {
+  "id": "tip-034",
+  "kind": "tip",
+  "text": "밥그릇이랑 계량 스푼은 쓸 때마다 뜨거운 비눗물로 씻어 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-035",
+  "kind": "tip",
+  "text": "밥그릇으로 사료를 퍼 담지 말고, 사료 전용 계량컵을 따로 써 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-036",
+  "kind": "tip",
+  "text": "먹다 남은 캔이나 파우치 사료는 바로 냉장고에 넣거나 버려 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-037",
+  "kind": "tip",
+  "text": "사료 만지기 전후엔 손을 비누로 20초 이상 씻자.",
+  "season": null
+ },
+ {
+  "id": "tip-038",
+  "kind": "tip",
+  "text": "사료 양은 컵보다 저울로 재는 게 제일 정확해. 컵은 생각보다 오차가 크거든.",
+  "season": null
+ },
+ {
+  "id": "tip-040",
+  "kind": "tip",
+  "text": "다른 강아지랑 인사시키기 전엔 그 보호자한테 먼저 물어봐 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-041",
+  "kind": "tip",
+  "text": "건물 복도나 엘리베이터에선 나를 안거나 줄을 짧게 잡아 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-042",
+  "kind": "tip",
+  "text": "인식표엔 내 이름, 보호자 연락처, 동물등록번호를 적어 둬.",
+  "season": null
+ },
+ {
+  "id": "tip-043",
+  "kind": "tip",
+  "text": "모르는 강아지를 만지고 싶으면 보호자한테 먼저 물어봐. 그게 인사 예절이야.",
+  "season": null
+ },
+ {
+  "id": "tip-044",
+  "kind": "tip",
+  "text": "처음 보는 강아지에겐 머리 위로 손을 뻗지 말고, 몸을 살짝 옆으로 돌려 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-045",
+  "kind": "tip",
+  "text": "아기 강아지는 하루 18~20시간 자. 자고 있을 땐 조용히 놔둬 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-046",
+  "kind": "tip",
+  "text": "불꽃놀이 하는 날엔 조용하고 빠져나갈 틈 없는 방에 있게 해 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-047",
+  "kind": "tip",
+  "text": "잠깐 볼일 볼 때도 날 차 안에 혼자 두지 마. 여름이든 겨울이든!",
+  "season": null
+ },
+ {
+  "id": "tip-048",
+  "kind": "tip",
+  "text": "훈련은 짧게 여러 번! 내가 지치기 전에, 잘했을 때 끝내 줘.",
+  "season": null
+ },
+ {
+  "id": "tip-049",
+  "kind": "tip",
+  "text": "밥 차리는 동안 「앉아」 연습하면 하루 훈련이 저절로 돼.",
+  "season": null
+ },
+ {
+  "id": "tip-050",
+  "kind": "tip",
+  "text": "잘했을 땐 바로 표시하고 간식 줘. 그래야 뭘 잘했는지 내가 알아.",
+  "season": null
+ },
+ {
+  "id": "tip-051",
+  "kind": "tip",
+  "text": "새로운 소리, 바닥, 사람은 하나씩 천천히! 간식이랑 같이 만나면 더 좋아.",
+  "season": null
+ },
+ {
+  "id": "tip-052",
+  "kind": "tip",
+  "text": "컵 세 개 중 하나에 간식 숨기기 놀이 어때? 익숙해지면 컵을 섞어 줘!",
+  "season": null
+ },
+ {
+  "id": "tip-053",
+  "kind": "tip",
+  "text": "머핀 틀 구멍에 간식 넣고 공으로 덮어 봐. 내가 코로 찾아낼게!",
+  "season": null
+ },
+ {
+  "id": "tip-054",
+  "kind": "tip",
+  "text": "빈 상자 여러 개 중에 간식을 숨겨 줘. 집 안에서도 탐험할 수 있어!",
+  "season": null
+ },
+ {
+  "id": "tip-055",
+  "kind": "tip",
+  "text": "나는 파랑이랑 노랑이 잘 보여. 빨강은 어두운 갈색이나 회색처럼 보이고!",
+  "season": null
+ },
+ {
+  "id": "tip-056",
+  "kind": "tip",
+  "text": "나는 새벽이나 해 질 녘처럼 어스름할 때 사람보다 잘 봐.",
+  "season": null
+ },
+ {
+  "id": "tip-057",
+  "kind": "tip",
+  "text": "사람 코의 냄새 수용체는 500만~600만 개, 나는 견종 따라 1억 개가 넘어!",
+  "season": null
+ },
+ {
+  "id": "tip-058",
+  "kind": "tip",
+  "text": "내 뇌에서 냄새 맡는 부분은 사람보다 40배쯤 커.",
+  "season": null
+ },
+ {
+  "id": "tip-059",
+  "kind": "tip",
+  "text": "내 코가 촉촉한 덴 이유가 있어. 냄새 알갱이가 젖은 곳에 더 잘 붙거든.",
+  "season": null
+ },
+ {
+  "id": "tip-060",
+  "kind": "tip",
+  "text": "내가 하품하는 게 꼭 졸려서만은 아니야. 긴장될 때도 하품하거든.",
+  "season": null
+ },
+ {
+  "id": "tip-061",
+  "kind": "tip",
+  "text": "앞가슴은 바닥에, 엉덩이는 번쩍! 이 자세는 「같이 놀자」는 뜻이야.",
+  "season": null
+ },
+ {
+  "id": "tip-062",
+  "kind": "tip",
+  "text": "꼬리를 흔든다고 늘 기분 좋은 건 아니야. 내 몸 전체를 같이 봐 줘.",
+  "season": null
+ },
+ {
+  "id": "tmi-maltese-1",
+  "kind": "tmi",
+  "text": "말티즈라는 이름은 몰타 섬이 아니라 '항구·피난처'란 뜻의 옛말에서 왔대!",
+  "breedId": "maltese"
+ },
+ {
+  "id": "tmi-maltese-2",
+  "kind": "tmi",
+  "text": "말티즈는 1877년 첫 웨스트민스터 도그쇼에 '말티즈 라이언 독'이란 이름으로 나왔대.",
+  "breedId": "maltese"
+ },
+ {
+  "id": "tmi-poodle-1",
+  "kind": "tmi",
+  "text": "푸들의 프랑스 이름 '카니슈'는 암컷 오리라는 말에서 왔대. 원래 물새 사냥개였거든!",
+  "breedId": "poodle"
+ },
+ {
+  "id": "tmi-poodle-2",
+  "kind": "tmi",
+  "text": "푸들의 독특한 미용은 원래 찬물 속에서 관절이랑 가슴을 지키려고 한 거래.",
+  "breedId": "poodle"
+ },
+ {
+  "id": "tmi-toy-poodle-1",
+  "kind": "tmi",
+  "text": "토이 푸들은 20세기 초 미국에서 도시에 사는 반려견으로 처음 만들어졌대.",
+  "breedId": "toy-poodle"
+ },
+ {
+  "id": "tmi-toy-poodle-2",
+  "kind": "tmi",
+  "text": "토이 푸들은 프랑스에서 '재주꾼 개'로 이름을 날렸대.",
+  "breedId": "toy-poodle"
+ },
+ {
+  "id": "tmi-miniature-poodle-1",
+  "kind": "tmi",
+  "text": "미니어처 푸들은 스탠더드 푸들을 작게 개량해서 생겨났대.",
+  "breedId": "miniature-poodle"
+ },
+ {
+  "id": "tmi-miniature-poodle-2",
+  "kind": "tmi",
+  "text": "미니어처 푸들네 집안은 코가 좋아서 트러플 찾는 일도 했대!",
+  "breedId": "miniature-poodle"
+ },
+ {
+  "id": "tmi-pomeranian-1",
+  "kind": "tmi",
+  "text": "포메라니안은 북극 썰매개 계열인 스피츠를 작게 줄인 견종이래.",
+  "breedId": "pomeranian"
+ },
+ {
+  "id": "tmi-pomeranian-2",
+  "kind": "tmi",
+  "text": "빅토리아 여왕은 포메라니안을 무척 아껴서 1891년 크러프츠 도그쇼에 직접 출전시켰대.",
+  "breedId": "pomeranian"
+ },
+ {
+  "id": "tmi-bichon-frise-1",
+  "kind": "tmi",
+  "text": "비숑 프리제는 옛날 뱃사람들이 물물교환할 때 데려다니던 개래!",
+  "breedId": "bichon-frise"
+ },
+ {
+  "id": "tmi-bichon-frise-2",
+  "kind": "tmi",
+  "text": "비숑 프리제는 작은 바르베를 닮아 '바르비숑'이라 불리다가 '비숑'으로 줄었대.",
+  "breedId": "bichon-frise"
+ },
+ {
+  "id": "tmi-shih-tzu-1",
+  "kind": "tmi",
+  "text": "시추라는 이름은 '사자 개'라는 뜻이래. 중국 황궁에서 길러졌거든.",
+  "breedId": "shih-tzu"
+ },
+ {
+  "id": "tmi-shih-tzu-2",
+  "kind": "tmi",
+  "text": "시추 얼굴이 국화꽃처럼 보이는 건 콧등 털이 위로 자라서래.",
+  "breedId": "shih-tzu"
+ },
+ {
+  "id": "tmi-jindo-1",
+  "kind": "tmi",
+  "text": "진돗개는 1962년에 천연기념물 제53호로 지정됐대.",
+  "breedId": "jindo"
+ },
+ {
+  "id": "tmi-jindo-2",
+  "kind": "tmi",
+  "text": "진돗개는 1988년 서울 올림픽 개막식에서 행진했대!",
+  "breedId": "jindo"
+ },
+ {
+  "id": "tmi-yorkshire-terrier-1",
+  "kind": "tmi",
+  "text": "요크셔테리어는 원래 방직공장이랑 탄광에서 쥐를 잡던 일꾼 개였대.",
+  "breedId": "yorkshire-terrier"
+ },
+ {
+  "id": "tmi-yorkshire-terrier-2",
+  "kind": "tmi",
+  "text": "2차 대전 때 요크셔테리어 '스모키'는 땅속 통로로 통신선을 날라 병사들을 도왔대.",
+  "breedId": "yorkshire-terrier"
+ },
+ {
+  "id": "tmi-chihuahua-1",
+  "kind": "tmi",
+  "text": "치와와라는 이름은 멕시코에서 제일 큰 주인 치와와주에서 따왔대.",
+  "breedId": "chihuahua"
+ },
+ {
+  "id": "tmi-chihuahua-2",
+  "kind": "tmi",
+  "text": "치와와의 조상은 톨텍 문명 때 '테치치'라는 개였대.",
+  "breedId": "chihuahua"
+ },
+ {
+  "id": "tmi-japanese-spitz-1",
+  "kind": "tmi",
+  "text": "재패니즈 스피츠는 1920년쯤 일본에 온 하얀 저먼 스피츠가 조상이래.",
+  "breedId": "japanese-spitz"
+ },
+ {
+  "id": "tmi-japanese-spitz-2",
+  "kind": "tmi",
+  "text": "재패니즈 스피츠는 1921년 도쿄 도그쇼에서 처음 선보였대.",
+  "breedId": "japanese-spitz"
+ },
+ {
+  "id": "tmi-dachshund-1",
+  "kind": "tmi",
+  "text": "닥스훈트는 독일어로 '오소리 개'란 뜻이야. 오소리 굴에 들어가 사냥했거든.",
+  "breedId": "dachshund"
+ },
+ {
+  "id": "tmi-dachshund-2",
+  "kind": "tmi",
+  "text": "닥스훈트가 몸집보다 짖는 소리가 큰 건, 땅속에서 위치를 알리던 흔적이래.",
+  "breedId": "dachshund"
+ },
+ {
+  "id": "tmi-golden-retriever-1",
+  "kind": "tmi",
+  "text": "골든 리트리버는 1800년대 스코틀랜드에서 트위드머스 경이 사냥개로 만들었대.",
+  "breedId": "golden-retriever"
+ },
+ {
+  "id": "tmi-golden-retriever-2",
+  "kind": "tmi",
+  "text": "골든 리트리버는 1908년 영국 크리스털 팰리스 도그쇼에 처음 나왔대.",
+  "breedId": "golden-retriever"
+ },
+ {
+  "id": "tmi-pembroke-welsh-corgi-1",
+  "kind": "tmi",
+  "text": "웰시 코기는 소랑 양을 몰던 개야. 1107년 웨일스로 온 직공들과 같이 왔대.",
+  "breedId": "pembroke-welsh-corgi"
+ },
+ {
+  "id": "tmi-pembroke-welsh-corgi-2",
+  "kind": "tmi",
+  "text": "엘리자베스 2세 여왕은 1933년에 첫 웰시 코기 '두키'를 맞았대.",
+  "breedId": "pembroke-welsh-corgi"
+ },
+ {
+  "id": "tmi-miniature-schnauzer-1",
+  "kind": "tmi",
+  "text": "미니어처 슈나우저는 독일 농부들이 쥐잡이 개로 쓰려고 작게 개량했대.",
+  "breedId": "miniature-schnauzer"
+ },
+ {
+  "id": "tmi-miniature-schnauzer-2",
+  "kind": "tmi",
+  "text": "미니어처 슈나우저는 테리어 그룹인데 영국 혈통이 전혀 없는 특이한 견종이래.",
+  "breedId": "miniature-schnauzer"
+ },
+ {
+  "id": "tmi-beagle-1",
+  "kind": "tmi",
+  "text": "비글은 사람이 말 없이 걸어서 따라가며 토끼를 사냥하던 개래.",
+  "breedId": "beagle"
+ },
+ {
+  "id": "tmi-beagle-2",
+  "kind": "tmi",
+  "text": "옛날 영국엔 사냥 재킷 주머니에 쏙 들어가는 '포켓 비글'도 있었대.",
+  "breedId": "beagle"
+ },
+ {
+  "id": "tmi-pug-1",
+  "kind": "tmi",
+  "text": "퍼그는 네덜란드 오라녜 왕가의 상징이래. 짖어서 왕자를 구했다는 전설이 있거든.",
+  "breedId": "pug"
+ },
+ {
+  "id": "tmi-pug-2",
+  "kind": "tmi",
+  "text": "나폴레옹의 아내 조제핀은 퍼그 '포춘'의 목걸이 밑에 비밀 편지를 숨겼대.",
+  "breedId": "pug"
+ },
+ {
+  "id": "tmi-bulldog-1",
+  "kind": "tmi",
+  "text": "불독은 영국을 대표하는 국견으로 불린대. 영국 상징 '존 불'이랑 짝꿍이야.",
+  "breedId": "bulldog"
+ },
+ {
+  "id": "tmi-bulldog-2",
+  "kind": "tmi",
+  "text": "예일대 마스코트 '핸섬 댄'은 불독인데, 스포츠 최초의 동물 마스코트로 알려졌대.",
+  "breedId": "bulldog"
+ },
+ {
+  "id": "tmi-boston-terrier-1",
+  "kind": "tmi",
+  "text": "보스턴 테리어는 '아메리칸 젠틀맨'이란 멋진 별명이 있대.",
+  "breedId": "boston-terrier"
+ },
+ {
+  "id": "tmi-boston-terrier-2",
+  "kind": "tmi",
+  "text": "보스턴 테리어는 1979년에 매사추세츠주 공식 개로 지정됐대.",
+  "breedId": "boston-terrier"
+ },
+ {
+  "id": "tmi-dalmatian-1",
+  "kind": "tmi",
+  "text": "달마시안 강아지는 태어날 때 점이 하나도 없대! 자라면서 생겨.",
+  "breedId": "dalmatian"
+ },
+ {
+  "id": "tmi-dalmatian-2",
+  "kind": "tmi",
+  "text": "달마시안은 옛날 마차 옆을 같이 달리며 말을 지키던 '마차 개'였대.",
+  "breedId": "dalmatian"
+ },
+ {
+  "id": "tmi-french-bulldog-1",
+  "kind": "tmi",
+  "text": "프렌치 불독 고향은 사실 영국 노팅엄이래. 레이스 직공들이 프랑스로 데려갔거든.",
+  "breedId": "french-bulldog"
+ },
+ {
+  "id": "tmi-french-bulldog-2",
+  "kind": "tmi",
+  "text": "프렌치 불독의 박쥐 귀는 미국 애호가들이 지켜낸 거래.",
+  "breedId": "french-bulldog"
+ },
+ {
+  "id": "tmi-labrador-retriever-1",
+  "kind": "tmi",
+  "text": "래브라도 리트리버는 사실 래브라도가 아니라 캐나다 뉴펀들랜드 출신이래.",
+  "breedId": "labrador-retriever"
+ },
+ {
+  "id": "tmi-labrador-retriever-2",
+  "kind": "tmi",
+  "text": "래브라도 리트리버의 굵은 '수달 꼬리'는 헤엄칠 때 방향타 역할을 한대.",
+  "breedId": "labrador-retriever"
+ },
+ {
+  "id": "tmi-shiba-inu-1",
+  "kind": "tmi",
+  "text": "시바견의 '시바'는 '작다'는 뜻이래. 산에서 작은 짐승이랑 새를 사냥했거든.",
+  "breedId": "shiba-inu"
+ },
+ {
+  "id": "tmi-shiba-inu-2",
+  "kind": "tmi",
+  "text": "시바견은 1937년에 일본 천연기념물로 지정됐대.",
+  "breedId": "shiba-inu"
+ },
+ {
+  "id": "tmi-cocker-spaniel-1",
+  "kind": "tmi",
+  "text": "아메리칸 코커 스패니얼의 '코커'는 멧도요(woodcock) 사냥을 잘해서 붙은 이름이래.",
+  "breedId": "cocker-spaniel"
+ },
+ {
+  "id": "tmi-cocker-spaniel-2",
+  "kind": "tmi",
+  "text": "1950년대 미국에서 제일 인기 있던 견종이 아메리칸 코커 스패니얼이었대.",
+  "breedId": "cocker-spaniel"
+ },
+ {
+  "id": "tmi-german-shepherd-1",
+  "kind": "tmi",
+  "text": "저먼 셰퍼드는 이름처럼 원래 양치기 개로 만들어졌대. 경찰견 일은 그다음이야.",
+  "breedId": "german-shepherd"
+ },
+ {
+  "id": "tmi-german-shepherd-2",
+  "kind": "tmi",
+  "text": "저먼 셰퍼드는 1차 대전 무렵 영국에서 '알자시안'이라고 불렸대.",
+  "breedId": "german-shepherd"
+ },
+ {
+  "id": "tmi-samoyed-1",
+  "kind": "tmi",
+  "text": "사모예드는 시베리아 사모예드족 이름에서 왔대. 텐트에서 같이 자며 난로가 돼 줬대.",
+  "breedId": "samoyed"
+ },
+ {
+  "id": "tmi-samoyed-2",
+  "kind": "tmi",
+  "text": "사모예드는 1911년 아문센의 남극점 탐험에도 함께했대!",
+  "breedId": "samoyed"
+ },
+ {
+  "id": "tmi-mixed-1",
+  "kind": "tmi",
+  "text": "믹스견도 미국 AKC '캐닌 파트너스'에 등록하면 어질리티 같은 독스포츠에 나갈 수 있대.",
+  "breedId": null
+ },
+ {
+  "id": "tmi-mixed-2",
+  "kind": "tmi",
+  "text": "미국 AKC에서는 믹스견을 '올 아메리칸 독'이라고도 불러.",
+  "breedId": null
+ }
+]

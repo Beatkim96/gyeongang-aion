@@ -20,6 +20,8 @@ test("간식 개 단위 — 「3개 (15 g)」", () => {
   assert.equal(p.body, "보리 · 진기님이 져키 3개 (15 g) 줬어요");
   assert.equal(amountText(12.300000000000001), "12.3 g");
   assert.equal(amountText(7.5, 1.5), "1.5개 (7.5 g)");
+  assert.equal(amountText(24.6, null, 2), "2숟가락 (24.6 g)"); // 2026-11-16 숟가락 단위
+  assert.equal(amountText(24, 2, 3), "2개 (24 g)"); // 개가 있으면 개가 먼저
 });
 
 test("사람 음식 — 독성이면 「⚠ 독성」, 주의면 「⚠ 주의」, 목록 밖이면 표시 없음 (판정 문장 없음)", () => {
@@ -48,6 +50,11 @@ test("자동 기록·취소 표시된 기록은 안 보낸다", () => {
   assert.equal(shouldNotifyRecord({ auto: false }), true);
   assert.equal(shouldNotifyRecord({ auto: true }), false);
   assert.equal(shouldNotifyRecord({ cancelled: true }), false);
+  // 끊긴 동안 남겨 늦게 올라온 기록
+  const now = Date.now();
+  const at = (ms) => ({ toMillis: () => now - ms });
+  assert.equal(shouldNotifyRecord({ at: at(5 * 60_000) }, now), true);
+  assert.equal(shouldNotifyRecord({ at: at(31 * 60_000) }, now), false);
 });
 
 test("받는 사람 — 기록한 본인은 빼고, 중복·이상한 값도 뺀다", () => {
@@ -63,4 +70,23 @@ test("등록 안 됨·만료 토큰만 지운다 (일시 오류는 안 지움)",
   assert.equal(isDeadTokenError("messaging/internal-error"), false);
   assert.equal(isDeadTokenError("messaging/server-unavailable"), false);
   assert.equal(isDeadTokenError(undefined), false);
+});
+
+// ── 2026-11-16 인터뷰 근거 기능 3 — 기록 잊었을 때 알림 ───────────────────────────
+test("shouldRemind — 기록이 없을 때만, 취소는 기록이 아님, 자동 급여 시각·가족 아님은 건너뜀", () => {
+  const base = { members: ["a", "b"], uid: "a", records: [], autoFeedHours: [], hour: 19 };
+  assert.equal(n.shouldRemind(base), true);
+  assert.equal(n.shouldRemind({ ...base, records: [{}] }), false);
+  assert.equal(n.shouldRemind({ ...base, records: [{ cancelled: true }] }), true);
+  assert.equal(n.shouldRemind({ ...base, records: [{ cancelled: true }, { auto: true }] }), false); // 자동 기록도 기록
+  assert.equal(n.shouldRemind({ ...base, autoFeedHours: [8, 19] }), false);
+  assert.equal(n.shouldRemind({ ...base, autoFeedHours: [8] }), true);
+  assert.equal(n.shouldRemind({ ...base, uid: "c" }), false);
+  assert.equal(n.shouldRemind({ ...base, members: null }), false);
+});
+test("reminderPush — 사실만, 오늘 화면으로", () => {
+  const p = n.reminderPush({ dogId: "d 1", dogName: "콩이" });
+  assert.equal(p.body, "콩이 · 최근 3시간 동안 남긴 기록이 없어요");
+  assert.equal(p.link, "/today?dog=d%201");
+  assert.doesNotMatch(p.body, /주세요|주세요|먹이|해야/);
 });

@@ -9,7 +9,7 @@ export default function InstallHint({ heading = true }: { heading?: boolean }) {
   if (mode === 'hidden') return null
   const body = <div className="stack" style={{ gap: 8 }} role="group" aria-label="홈 화면에 추가">
     {heading && <><h2>홈 화면에 추가</h2>
-    <p className="muted small">홈 화면에 추가하면 앱처럼 바로 열 수 있어요.</p></>}
+    <p className="muted small">홈 화면에 추가하면 홈 화면에서 바로 열 수 있어요.</p></>}
     {mode === 'button'
       ? <Button variant="secondary" block onClick={() => void install()}>홈 화면에 추가</Button>
       : <p className="small">{IOS_INSTALL_TEXT}</p>}

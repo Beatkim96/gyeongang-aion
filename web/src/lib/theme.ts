@@ -1,4 +1,5 @@
-// 밝게 / 어둡게. 기본은 밝게 — 폰이 어두운 모드여도 따라가지 않는다 (2026-10-13 진기 결정).
+// 밝게 / 어둡게. 기본은 밝게 (2026-11-16 저녁 진기 「밝게 고정이 확실히 좋아. 앱도 밝게 시작」 — 같은 날 낮의 「기본 어둡게」를 되돌림).
+// 폰 설정은 따라가지 않는다. 어둡게를 고른 사람만 그 값이 남는다.
 // 고른 값은 이 브라우저에만 남는다. 첫 화면이 그려지기 전의 적용은 index.html 의 짧은 스크립트가 한다.
 import { useEffect, useState } from 'react'
 
@@ -15,6 +16,7 @@ export function setTheme(theme: Theme) {
   else delete document.documentElement.dataset.theme
   // 브라우저에게도 알려준다 — 스크롤바·입력칸 기본 모양, 그리고 「이 화면은 직접 어둡게 했으니 덧칠하지 마」
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme === 'dark' ? 'dark' : 'only light')
+  // 기본이 밝게라서 「어둡게」를 골랐을 때만 적어 둔다
   try { if (theme === 'dark') localStorage.setItem(KEY, 'dark'); else localStorage.removeItem(KEY) } catch { /* 저장을 못 해도 이번 화면에서는 바뀐다 */ }
   window.dispatchEvent(new Event(EVENT))
 }

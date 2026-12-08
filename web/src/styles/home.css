@@ -1,0 +1,241 @@
+/* 2026-11-04 개편 — 홈(우리 강아지)·내 정보·강아지 정보 전용. 틀(사이드바·탭)은 ui.css, 공용 부품은 ui.css, 값은 tokens.css */
+
+/* ── 홈: 인사 아래 한 줄 ── */
+.home-sub { margin-top: -8px; }
+
+/* ── 강아지 카드 — 한 줄: 아바타 · 이름/견종·나이·체중 · › ── */
+.dog-card { padding: 14px 16px 14px 18px; gap: 10px; }
+.dog-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.dog-avatar { width: 48px; height: 48px; font-size: 1.25rem; background: var(--butter); color: var(--ink); }
+.dog-text { display: grid; gap: 1px; min-width: 0; flex: 1; }
+.dog-text b { font-size: 1.125rem; letter-spacing: -0.01em; }
+.dog-more { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur) var(--ease-out); }
+.dog-more svg { width: 20px; height: 20px; }
+.dog-more:hover { transform: translateX(2px); }
+.dog-pick .btn { flex: 0 1 auto; min-height: 44px; padding: 0 14px; font-size: 0.875rem; box-shadow: none; }
+
+/* ── 사료통 카드 ── */
+.jar-card { padding: 20px 18px 18px; gap: 14px; }
+.jar-scene { position: relative; display: grid; grid-template-columns: auto auto; align-items: end; justify-content: center; padding-top: 10px; }
+.jar-dog { position: relative; z-index: 1; width: 132px; height: auto; margin-right: -34px; margin-bottom: 8px; filter: drop-shadow(0 12px 14px rgb(var(--shadow-ink-rgb) / 0.12)); }
+.jar-wrap { position: relative; display: grid; }
+.jar-loading { min-height: 250px; display: grid; place-items: center; }
+/* 통 위 칩 「오늘 섭취율 64%」 — 통 가운데쯤 */
+.jar-chip { position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%); display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 12px; border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font-size: 0.75rem; font-weight: 700; box-shadow: var(--shadow); white-space: nowrap; }
+.jar-chip b { font-size: 1.25rem; color: var(--accent); letter-spacing: -0.02em; }
+/* 섭취율 숫자는 몇 % 든 같은 색 (11/29 H1) — 구간 색(황갈·진보라)을 두면 판정처럼 읽힌다 */
+.jar-chip .paw { position: static; width: 16px; height: 16px; color: var(--kibble); align-self: center; }
+
+
+/* 숫자 3칸: 오늘 먹은 열량 · 권장 섭취량 · 남은 열량(넘으면 「권장보다 더」). 세 번째만 포인트 색 — 판정이 아니라 강조 */
+.jar-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.jar-stats > div { display: grid; gap: 2px; padding: 10px 6px; border-radius: 16px; background: var(--surface); text-align: center; min-width: 0; }
+.jar-stats span { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+.jar-stats b { font-size: 1.0625rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.jar-accent { color: var(--accent); }
+/* 강조 (11/11 멘토 「강조될 부분은 색·크기로」) — 세 숫자 중 「오늘 먹은 열량」이 주인공: 파랑 바탕 · 흰 글자 · 큰 숫자. 나머지 둘은 그대로 흰 칸 */
+.jar-stats > div:first-child { background: var(--accent-fill); color: var(--accent-ink); box-shadow: 0 10px 20px rgb(var(--shadow-blue-rgb) / 0.28); }
+.jar-stats > div:first-child span { color: var(--accent-ink); } /* 11/29 A4: 86% 흰색 4.24:1 → 불투명 5.17:1 */
+.jar-stats > div:first-child b { font-size: 1.375rem; }
+.jar-actions { display: grid; gap: 8px; }
+.jar-actions .btn-primary { min-height: 54px; font-size: 1.0625rem; }
+.jar-actions .btn-secondary { min-height: 44px; }
+/* 카드 아래 작은 글: 간식 계산 · 계수 · 계산 근거 · 자동 기록 */
+.jar-notes { gap: 6px; padding-top: 2px; }
+.jar-notes .treat-fit { margin-bottom: 4px; }
+.home-links { gap: 8px; }
+.pill-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: var(--radius-pill); background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--accent); font-weight: 700; transition: box-shadow var(--dur) var(--ease-out); }
+.pill-link:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+
+/* 오른쪽 열(PC)/아래(폰): 자주 주는 것 · 산책 — 제목 작게 */
+.home-frequent .frequent-foods h2, .home-walk h2 { font-size: 0.9375rem; }
+.home-walk .card { padding: 18px 22px; }
+
+@media (min-width: 900px) {
+  .jar-card { padding: 26px 26px 22px; gap: 16px; }
+  .jar-dog { width: 168px; margin-right: -46px; margin-bottom: 10px; }
+  .jar-stats b { font-size: 1.1875rem; }
+  .jar-stats > div:first-child b { font-size: 1.625rem; }
+  .jar-stats span { font-size: 0.8125rem; }
+}
+
+/* ── 내 정보 ── */
+.me-head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; }
+.me-avatar { width: 56px; height: 56px; font-size: 1.375rem; background: var(--butter); color: var(--ink); }
+.me-who { display: grid; gap: 2px; min-width: 0; }
+.me-who b { font-size: 1.125rem; }
+.me-join { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--line); gap: 10px; }
+.me-join h3 { font-weight: 800; font-size: 0.9375rem; }
+.me-theme { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.me-theme .theme-btn { background: var(--bg); }
+.me-docs { gap: 14px; }
+
+/* ── 강아지 정보 ── */
+.dogs-list { max-width: 680px; }
+
+/* ── 귀여움 패스 (2026-11-04 밤, 진기 「시안보다 딱딱하다」) — 장식 · 아이콘 동그라미 · 한마디 말풍선 · 사이드바 비숑 ── */
+.deco { position: absolute; pointer-events: none; }
+.spark { width: 34px; height: 34px; color: var(--spark); } /* 노랑 — 강아지가 보는 색. 어둡게 보기 값은 tokens.css */
+.heart { width: 26px; height: 26px; color: var(--accent); opacity: 0.8; }
+.jar-actions { position: relative; }
+/* 숫자 3칸 — 위에 색 동그라미 아이콘 (노랑·파랑·연보라, 역할마다 다른 모양) */
+.jar-stats > div { padding-top: 12px; justify-items: center; }
+.stat-ico { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; margin-bottom: 2px; }
+.stat-ico svg { width: 18px; height: 18px; }
+.stat-ico-butter { background: var(--butter); color: var(--caution); }
+.stat-ico-sky { background: var(--accent-soft); color: var(--accent); }
+.stat-ico-blush { background: var(--blush); color: var(--toxic); }
+/* 카드 제목 앞 작은 동그라미 아이콘 */
+.card-title { display: flex; align-items: center; gap: 8px; }
+.card-title .paw { position: static; width: 20px; height: 20px; color: var(--accent); }
+.title-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); }
+.title-ico svg { width: 16px; height: 16px; }
+/* 한마디 — 말풍선 + 비숑. 숫자 사실만 */
+.say-card { position: relative; overflow: hidden; gap: 10px; }
+.say-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px; }
+.say-bubble { position: relative; display: grid; gap: 4px; padding: 14px 16px; border-radius: 20px 20px 4px 20px; background: var(--accent-soft); }
+.say-bubble b { font-size: 1rem; line-height: 1.4; word-break: keep-all; } /* 12/6: 「남았어 / 요」처럼 한 글자만 떨어지지 않게 */
+.say-bubble em { font-style: normal; color: var(--accent); font-size: 1.1875rem; }
+.say-dog { width: 82px; height: auto; margin-bottom: -16px; margin-right: 2px; filter: drop-shadow(0 8px 10px rgb(var(--shadow-ink-rgb) / 0.1)); }
+/* 사이드바 비숑 — 메뉴 밑 빈자리에 떠 있지 않고, 사이드바 **아래 가장자리 너머에서 고개만 내민다** (11/5 진기 「뜬금없다」 → 자리에 이유를 줌).
+   .nav 이 overflow hidden 이라 몸통은 화면 밖으로 잘린다 */
+.nav-pet { display: none; }
+@media (min-width: 900px) {
+  /* 선반 위에 턱 괸 비숑: 그림(dog_peek)은 앞발에서 끝나므로 발을 선반 윗선에 맞추면 아무것도 안 잘린다 */
+  .nav-pet { position: relative; display: grid; justify-items: center; margin-top: auto; padding: 0 6px 18px; line-height: 0; }
+  .nav-pet img { position: relative; z-index: 1; width: 128px; height: auto; margin-bottom: -6px; filter: drop-shadow(0 6px 10px rgb(var(--shadow-ink-rgb) / 0.1)); }
+  .nav-shelf { display: block; width: 100%; height: 22px; border-radius: 12px; background: var(--accent-soft); }
+  .say-dog { width: 90px; } /* 11/5: 말풍선 글이 한 글자만 다음 줄로 떨어지지 않게 조금 줄임 */
+  .say-bubble b { font-size: 1.0625rem; }
+}
+
+/* 카드 제목 줄 오른쪽의 작은 비숑 (내 정보 가족 · 강아지 정보) */
+.card-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+.card-pet { width: 64px; height: auto; margin: -6px 0 -4px; filter: drop-shadow(0 6px 8px rgb(var(--shadow-ink-rgb) / 0.1)); }
+.card-pet-right { margin-left: auto; width: 56px; }
+
+/* KibbleJar (components/KibbleJar.tsx) v3 — 알갱이 스프라이트 더미(아래) + 진짜 빈 유리통 jar_glass.webp(위, 안쪽만 반투명) */
+.jar { position: relative; display: block; overflow: visible; filter: drop-shadow(0 14px 16px rgb(var(--shadow-blue-rgb) / 0.14)); }
+/* 받침 그림자 — 통이 공중에 뜬 것처럼 보이지 않게 바닥에 타원 (11/5 진기) */
+.jar::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: -3%; height: 7%; border-radius: 50%; background: radial-gradient(ellipse at center, rgb(var(--shadow-blue-rgb) / 0.22) 0 40%, transparent 72%); }
+.jar-glass { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.jar-pile { position: absolute; inset: 0; pointer-events: none; }
+/* 알갱이 한 알 — left/top 은 중심, width 는 통 폭 % (TSX 가 준다). 회전은 변수로, 떨어질 땐 translate 만 움직인다 */
+.jar-piece { position: absolute; height: auto; translate: -50% -50%; transform: rotate(var(--rot)); user-select: none; }
+/* 🎬 늘어난 알갱이만 — 뚜껑 아래(--dy 만큼 위)에서 떨어져 제자리에 닿고 한 번 통통 (animationDelay 로 차례로) */
+.jar-piece-drop { opacity: 0; animation: jar-drop 620ms cubic-bezier(0.45, 0, 0.55, 1) both; }
+@keyframes jar-drop {
+  0% { transform: translateY(calc(-1 * var(--dy))) rotate(calc(var(--rot) - 160deg)); opacity: 0; }
+  8% { opacity: 1; }
+  72% { transform: translateY(0) rotate(var(--rot)); opacity: 1; }
+  86% { transform: translateY(-6%) rotate(var(--rot)); }
+  100% { transform: translateY(0) rotate(var(--rot)); opacity: 1; }
+}
+
+/* 11/16 개편 — 합계에서 빠진 기록 안내는 숫자 바로 아래 */
+.jar-excluded { margin: -2px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--surface); font-size: 0.875rem; font-weight: 600; color: var(--ink); text-align: center; }
+/* 바로가기 줄 — 이번 주 · 증상 · 위험 식품. 세 칸 같은 폭, 아이콘 + 글자, 44px 넘는 터치 */
+.home-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.home-shortcuts a { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 76px; padding: 10px 4px; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); font-size: 0.875rem; font-weight: 700; text-align: center; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.home-shortcuts a:hover { transform: translateY(-1px); box-shadow: var(--shadow-hover), inset 0 0 0 1.5px var(--accent); }
+.home-shortcuts a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sc-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; }
+.sc-ico svg { width: 20px; height: 20px; }
+.sc-sky { background: var(--accent-soft); color: var(--accent); }
+.sc-blush { background: var(--blush); color: var(--accent); }
+.sc-toxic { background: var(--toxic-soft); color: var(--toxic); }
+/* 폰(한 줄 배치)에서는 「오늘 준 것」이 「한마디」보다 먼저 — 한마디는 위 숫자 칸과 같은 숫자라 기록이 첫 화면 밖으로 밀렸다 */
+@media (max-width: 1099px) { .home-feed { order: -1; } }
+
+/* C (11/16) — 비숑 움직임: 숨 쉬듯 아주 작게, 섭취율 구간이 바뀌면(그림이 바뀌면) 한 번 통. 숫자를 가리지 않게 크기 변화 2% 이내 */
+.jar-dog { transform-origin: 50% 100%; animation: dog-pop 520ms var(--ease-out) both, dog-breathe 3.4s ease-in-out 600ms infinite; }
+@keyframes dog-pop { 0% { transform: translateY(10px) scale(0.94); opacity: 0; } 60% { transform: translateY(-4px) scale(1.02); opacity: 1; } 100% { transform: none; } }
+@keyframes dog-breathe { 0%, 100% { transform: none; } 50% { transform: translateY(-2px) scaleY(1.015); } }
+@media (prefers-reduced-motion: reduce) { .jar-dog { animation: none; } }
+
+/* 테스트 강아지 (11/19 경진대회) — 이름 옆 작은 표시 · 아직 없으면 「+ 테스트 강아지」 버튼 */
+.dog-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.sample-badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border-radius: var(--radius-pill); background: var(--butter); color: var(--ink); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.sample-btn { flex: none; min-height: 44px; padding: 0 14px; border: 1.5px dashed var(--accent); border-radius: var(--radius-pill); background: var(--surface); color: var(--accent); font: inherit; font-size: 0.8125rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.sample-btn:disabled { opacity: 0.6; }
+
+/* 오늘의 한마디 (2026-11-19 · 설계 docs/design/inbox/daily-bubble.md) — PC 는 비숑 위 말풍선, 폰은 홈 인사 아래 카드. 한쪽만 보인다 */
+/* 색은 날마다 파랑·노랑 중 하나 (lib/dailyTip tipTone) — 면색·제목색만 바뀐다 */
+.daily-tip { --tip-bg: var(--accent-soft); --tip-title: var(--accent); display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--radius-input); background: var(--tip-bg); color: var(--ink); border: 1px solid var(--line); animation: daily-tip-in var(--dur) var(--ease-out) both; }
+.daily-tip-butter { --tip-bg: var(--tip-butter); --tip-title: var(--tip-butter-ink); }
+.daily-tip-title { font-family: var(--font-display); font-weight: 400; font-synthesis: none; font-size: 0.9375rem; line-height: 1.3; color: var(--tip-title); }
+.daily-tip-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+/* 오른쪽 위 작은 새로고침 — 보이는 건 작게, 누르는 칸은 32px (음수 여백으로 줄 높이는 그대로) */
+.daily-tip-roll { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px -14px -12px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--tip-title); cursor: pointer; transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur) var(--ease-out); }
+.daily-tip-roll svg { width: 16px; height: 16px; }
+.daily-tip-roll:hover:not(:disabled) { background: color-mix(in srgb, var(--tip-title) 12%, transparent); }
+.daily-tip-roll:active:not(:disabled) { transform: rotate(120deg); }
+.daily-tip-roll:disabled { color: var(--muted); opacity: 0.45; cursor: default; }
+.daily-tip-text { margin: 0; font-size: 0.875rem; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; }
+.daily-tip-close { justify-self: end; min-height: 44px; margin: -8px -6px -10px 0; padding: 0 6px; border: 0; background: none; color: var(--muted); font-family: var(--font-display-sm); font-size: 0.8125rem; cursor: pointer; }
+.daily-tip-close:hover { color: var(--ink); }
+.daily-tip-bubble { display: none; }
+/* 한마디를 닫은 날의 비숑 = 「다시 보기」 버튼. 모양은 그림 그대로, 누르면 살짝 눌린다 */
+.pet-btn { display: block; padding: 0; border: 0; background: none; line-height: 0; cursor: pointer; border-radius: 16px; transition: transform var(--dur-fast) var(--ease-out); }
+.pet-btn:hover { transform: translateY(-2px); }
+.pet-btn:active { transform: scale(0.96); }
+.nav-pet .pet-btn { position: relative; z-index: 1; }
+@keyframes daily-tip-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .daily-tip { animation: none; } }
+@media (min-width: 900px) {
+  .daily-tip-card { display: none; }
+  /* 메뉴 아래 빈자리를 말풍선이 먹고, 비숑은 그 바로 밑 — 닫으면 비숑이 원래처럼 바닥에 붙는다 */
+  .daily-tip-bubble { display: grid; position: relative; margin: auto 0 0; box-shadow: var(--shadow); }
+  .daily-tip-bubble + .nav-pet { margin-top: 10px; }
+  .daily-tip-bubble::after { content: ''; position: absolute; left: calc(50% + 2px); bottom: -6px; width: 10px; height: 10px; background: var(--tip-bg); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); transform: rotate(45deg); }
+}
+/* 낮은 PC 창에선 메뉴가 먼저 — 말풍선은 숨김 */
+@media (min-width: 900px) and (max-height: 650px) { .daily-tip-bubble { display: none; } .daily-tip-bubble + .nav-pet { margin-top: auto; } }
+
+/* ── 2026-12-05 큰 주제 3칸(오늘 · 음식 · 건강) 개편 — 매일 하는 일이 첫 화면에 ── */
+/* 사료통 카드 안의 자주 주는 것: 한 줄, 옆으로 밀어 본다 (끝이 잘려 보여서 더 있다는 걸 안다) */
+.jar-frequent { margin-inline: -18px; }
+.jar-frequent .frequent-foods { gap: 6px !important; }
+.jar-frequent .frequent-foods > .row:first-child, .jar-frequent .frequent-foods > p, .jar-frequent .frequent-foods > .error { padding-inline: 18px; }
+.jar-frequent .frequent-foods h2 { font-size: 0.875rem; }
+.jar-frequent .frequent-food-list { flex-wrap: nowrap; overflow-x: auto; padding: 2px 18px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.jar-frequent .frequent-food-list::-webkit-scrollbar { display: none; }
+.jar-frequent .frequent-food-list > .btn { flex: none; max-width: 78%; min-height: 48px; scroll-snap-align: start; background: var(--surface); }
+.jar-frequent .frequent-food-list > .btn .break { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 900px) { .jar-frequent { margin-inline: -26px; } .jar-frequent .frequent-foods > .row:first-child, .jar-frequent .frequent-foods > p { padding-inline: 26px; } .jar-frequent .frequent-food-list { padding-inline: 26px; } }
+/* 폰: 위쪽을 조인다 — 강아지 카드 한 줄, 통 한 단계 작게 */
+@media (max-width: 599px) {
+  .dog-card { padding: 10px 12px 10px 14px; }
+  .jar-card { padding: 12px 18px 16px; gap: 10px; }
+  .jar-scene { padding-top: 0; }
+  .jar-dog { width: 104px; margin-right: -28px; margin-bottom: 4px; }
+  .jar-loading { min-height: 180px; }
+  .jar-chip { padding: 4px 10px; }
+  .jar-chip b { font-size: 1.125rem; }
+  .jar-stats > div { padding: 8px 4px; }
+  .jar-stats .stat-ico { display: none; }
+}
+/* 건강(/dogs) — 큰 칸 */
+.care-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.care-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.care-tile { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 84px; padding: 10px 6px; border-radius: 20px; background: var(--accent-soft); color: var(--ink); font-weight: 700; font-size: 0.9375rem; text-align: center; word-break: keep-all; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.care-tile i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--surface); color: var(--accent); }
+.care-tile svg { width: 20px; height: 20px; }
+.care-tile:hover { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.care-tile:active { transform: scale(0.97); }
+.care-tile:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .care-tile { transition: none; } .care-tile:active { transform: none; } }
+@media (max-width: 599px) {
+  .jar-dog { width: 86px; margin-right: -22px; }
+  .jar-card { gap: 8px; }
+  .home-sub { margin-top: -12px; }
+  .dog-card .dog-text .small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+.jar-chip { z-index: 2; }
+.jar-frequent .frequent-food-list { scroll-padding-inline: 18px; }
+/* PC 는 자리가 넉넉하니 밀지 않고 줄바꿈 */
+@media (min-width: 900px) { .jar-frequent .frequent-food-list { flex-wrap: wrap; overflow: visible; } .jar-frequent .frequent-food-list > .btn { max-width: 100%; } }
+/* 건강: 강아지 고르기 — 한 줄, 많으면 옆으로 민다 */
+.care-pick { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.care-pick::-webkit-scrollbar { display: none; }
+.care-pick .btn { flex: none; }

@@ -12,9 +12,12 @@
     "pretest": "node ../functions/scripts/genData.mjs",
     "test": "vitest run --dir src",
     "e2e:run": "playwright test",
-    "test:e2e": "cd .. && firebase emulators:exec --only auth,firestore --project gyeongang-164e8 \"npm --prefix web run e2e:run\""
+    "e2e:offline": "playwright test -c playwright.offline.config.ts",
+    "test:offline": "cd .. && firebase emulators:exec --only auth,firestore --project gyeongang-164e8 \"npm --prefix web run e2e:offline\"",
+    "test:e2e": "cd .. && firebase emulators:exec --only auth,firestore,storage --project gyeongang-164e8 \"npm --prefix web run e2e:run\""
   },
   "dependencies": {
+    "@fontsource/jua": "^5.3.0",
     "firebase": "^12.19.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

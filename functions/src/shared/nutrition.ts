@@ -64,12 +64,31 @@ export function estimateKcalPerKg(f: MaybeGuaranteed): number | null {
 export function kcalPerKgFromNote(note: string | null | undefined): number | null {
   if (!note) return null;
   const clean = note.replace(/,/g, "");
-  const m = clean.match(/(\d+(?:\.\d+)?)\s*kcal/i);
-  if (!m) return null;
+  // 「370 (kcal/100g)」처럼 숫자와 kcal 사이에 괄호가 끼기도 한다 (2026-11-19 영문 실험 en_06)
+  const m = clean.match(/(\d+(?:\.\d+)?)\s*\(?\s*kcal/i);
+  if (!m) {
+    // 「92 per 100 g」처럼 kcal 글자 없이 「숫자 per 무게」만 적힌 경우 (열량 칸 원문이라 단위는 kcal, en_13 Tesco)
+    // 무게 숫자가 없으면(「3.6 per g」) 1g 기준
+    const bare = clean.match(/(\d+(?:\.\d+)?)\s*(?:per|\/)\s*(\d+(?:\.\d+)?)?\s*g(?:ram)?(?![a-z])/i);
+    const per = bare ? (bare[2] === undefined ? 1 : Number(bare[2])) : 0;
+    if (!bare || per <= 0) return null;
+    const v = Math.round((Number(bare[1]) / per) * 1000);
+    return v >= 100 && v <= 9000 ? v : null;
+  }
   const n = Number(m[1]);
   if (!Number.isFinite(n) || n <= 0) return null;
-  // 「11~22 kg 약 75 kcal」처럼 kg 이 개 체중일 수도 있어 범위 밖이면 버린다 (2026-10-30 덴티페어리)
-  if (/(\/|per|당)\s*kg/i.test(note) || /\bkg\b/i.test(note)) return n >= 100 && n <= 9000 ? Math.round(n) : null;
+  const after = clean.slice((m.index ?? 0) + m[0].length);
+  const before = clean.slice(0, m.index ?? 0);
+  const inRange = (v: number) => (v >= 100 && v <= 9000 ? Math.round(v) : null);
+  // kcal 바로 뒤가 「/kg」「per kg」(「ME/kg」 포함)이거나 바로 앞이 「kg당」일 때만 kg 표기 (2026-11-29 점검 B15 —
+  // 예전엔 원문 어딘가에 kg 만 있어도 kg 으로 봐서 「350 kcal/100g (체중 5 kg 기준)」이 350 kcal/kg, 10배 낮게 잡혔다)
+  if (/^\s*\)?\s*(?:ME\s*)?(?:\/|per)\s*kg/i.test(after) || /kg\s*당\s*$/i.test(before)) return inRange(n);
+  // 「3.6kcal/g」「3.6 kcal per g」「g당 3.6kcal」 — 숫자 없는 g 은 1g 기준 (2026-11-26 점검 B3: 전엔 null → 추정으로 넘어갔다).
+  // 숫자 붙은 g(「/100g」「100g당」)은 아래 GRAMS 가 맡는다 — 앞 글자가 숫자면 여기 안 걸리게
+  if (/^\s*\)?\s*(?:\/|per)\s*g(?:ram)?(?![a-z])/i.test(after) || /(?:^|[^\d.\s])\s*g\s*당\s*$/i.test(before)) {
+    const v = Math.round(n * 1000);
+    return v >= 100 && v <= 9000 ? v : null;
+  }
   // 열량 뒤에 나오는 그램 수를 기준 무게로 본다. 「100g당 85kcal」처럼 무게가 앞에 오면 전체에서 찾는다
   const GRAMS = /(\d+(?:\.\d+)?)\s*g(?![a-z])/i;
   const g = clean.slice((m.index ?? 0) + m[0].length).match(GRAMS) ?? clean.match(GRAMS);
@@ -77,6 +96,9 @@ export function kcalPerKgFromNote(note: string | null | undefined): number | nul
     const v = Math.round((n / Number(g[1])) * 1000);
     return v >= 100 && v <= 9000 ? v : null; // 사료 열량으로 말이 안 되는 값은 버린다 (지방 100% 가 약 8,500)
   }
+  // 그램 기준이 없고 kg 이 어딘가 적혀 있으면 kg 표기로 본다 (예전 규칙 그대로).
+  // 「11~22 kg 약 75 kcal」처럼 kg 이 개 체중이면 범위 밖이라 버린다 (2026-10-30 덴티페어리)
+  if (/kg/i.test(note)) return inRange(n);
   return null;
 }
 
@@ -118,10 +140,13 @@ export function adultFromMonths(weightKg: number): number {
   return 18;
 }
 
+// 서울 연·월 — 서버는 UTC 라 매달 1일 00:00~08:59 에 한 달 적게 셌다 (2026-11-29 점검 B20)
+const SEOUL_YM = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit" });
 export function ageMonths(birthYm: string, now = new Date()): number {
   const [y, mo] = birthYm.split("-").map(Number);
   if (!y || !mo) return NaN;
-  return (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - mo);
+  const [cy, cm] = SEOUL_YM.format(now).split("-").map(Number);
+  return (cy - y) * 12 + (cm - mo);
 }
 
 export type LifeStage = "puppyUnder4Months" | "puppyGrowing" | "adult" | "senior";
@@ -192,4 +217,11 @@ export function dailyKcal(dog: Pick<Dog, "birthYm" | "weightKg" | "neutered" | "
 export function gramsPerDay(kcalPerDay: number, kcalPerKg: number | null | undefined): number | null {
   if (!kcalPerKg || kcalPerKg <= 0) return null;
   return Math.round((kcalPerDay / kcalPerKg) * 1000);
+}
+
+/** 병원에서 받은 하루 양의 열량 (2026-11-16 인터뷰 근거 기능 1). 봉투 표기 kcal 우선, 없으면 추정값. 둘 다 없으면 null → 권장 열량을 그대로 쓴다 */
+export function vetPlanKcal(amountG: number, food: { kcalPerKg?: number | null; kcalEstimated?: number | null } | null | undefined): number | null {
+  if (!food || !(amountG > 0)) return null;
+  const perKg = food.kcalPerKg != null && food.kcalPerKg > 0 ? food.kcalPerKg : food.kcalEstimated != null && food.kcalEstimated > 0 ? food.kcalEstimated : null;
+  return perKg == null ? null : Math.round((amountG * perKg) / 1000);
 }

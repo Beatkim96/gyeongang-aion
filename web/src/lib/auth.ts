@@ -10,7 +10,8 @@ export type AuthState = {
   /** 첫 확인이 끝나기 전. 이때 "로그인 안 됨"으로 판단하면 새로고침마다 로그인 화면으로 튕긴다 */
   loading: boolean;
   signIn: () => Promise<void>;
-  signOut: () => Promise<void>;
+  /** to: 로그아웃 뒤 갈 주소 (기본 /login — 탈퇴 뒤엔 소개 화면) */
+  signOut: (to?: string) => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthState | null>(null);

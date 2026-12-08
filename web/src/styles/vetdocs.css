@@ -1,0 +1,17 @@
+/* 병원 기록 (2026-11-25) — VetDocsPage 에서만 불러온다. 색은 tokens.css 값만 (강아지가 보는 계열) */
+.feed li.vet-doc-row { align-items: center; flex-wrap: wrap; }
+.feed .vet-extracted li { display: list-item; border: 0; padding: 0; }
+.vet-open { flex-basis: 100%; }
+.vet-thumb { flex: none; width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--accent-soft); border: 1px solid var(--line); display: grid; place-items: center; font-weight: 800; font-size: 0.8125rem; color: var(--accent-ink); }
+.vet-doc-row .feed-main { flex: 1; }
+/* 2026-12-06 폰 390: 제목이 「검 / 진 결과지」로 낱말 중간에서 끊겼다 */
+.stat-card .feed li.vet-doc-row .feed-main > b { font-size: 1.0625rem; word-break: keep-all; } /* .stat-card .feed li b(1.25rem)보다 세게 */
+.vet-original { width: 100%; max-height: 70vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
+.vet-preview { display: flex; gap: 12px; align-items: center; }
+.vet-extracted { margin: 0; padding-left: 18px; }
+.vet-transcribe-note { padding: 10px 12px; border-radius: 12px; background: var(--accent-soft); }
+.vet-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 14px; }
+/* 2026-12-06 폰: 버튼 두 개가 옆에 세로로 쌓여 제목 자리가 좁았다(「2026-12-06 · / 검진 결과지」) → 버튼을 아랫줄에 나란히 */
+@media (max-width: 599px) {
+  .feed li.vet-doc-row .feed-side { flex-basis: 100%; max-width: none; display: flex; justify-content: flex-end; gap: 8px; }
+}

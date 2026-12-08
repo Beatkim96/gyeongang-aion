@@ -21,5 +21,5 @@ export function OfficialBadges({ food }: { food: Marked }) {
 /** 작은 출처 링크 — https 주소일 때만 */
 export function SourceLink({ food }: { food: Marked }) {
   if (!isOfficial(food) || typeof food.sourceUrl !== 'string' || !/^https:\/\//.test(food.sourceUrl)) return null
-  return <a className="link small" href={food.sourceUrl} target="_blank" rel="noopener noreferrer">출처: 제조사 페이지{food.sourceCheckedAt ? ` (${food.sourceCheckedAt} 확인)` : ''}</a>
+  return <a className="link small" href={food.sourceUrl} target="_blank" rel="noopener noreferrer">출처: 제조사 페이지{food.sourceCheckedAt && <> <span style={{ whiteSpace: 'nowrap' }}>({food.sourceCheckedAt} 확인)</span></>}</a>
 }

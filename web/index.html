@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>견강하게</title>
     <meta name="description" content="성분표를 찍으면 숫자를 읽어 우리 개 하루 권장 열량과 비교해 주는 반려견 영양관리 웹 서비스" />
+    <!-- theme-color 는 CSS 변수를 못 써서 tokens.css --accent 값을 그대로 (manifest.webmanifest theme_color 도 같이) -->
     <meta name="theme-color" content="#2F5BFF" />
     <!-- 홈 화면에 추가 (PWA, 2026-10-28). 아이콘은 3D 강아지 얼굴(dog_peek)로 — functions/scripts/makePwaIcons.mjs -->
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -15,8 +16,8 @@
     <meta name="apple-mobile-web-app-title" content="견강하게" />
     <meta name="color-scheme" content="only light" />
     <!-- 화면이 그려지기 전에 고른 테마를 적용한다 (나중에 하면 밝은 화면이 번쩍 보였다 바뀐다). 같은 일을 하는 코드: src/lib/theme.ts -->
+    <!-- 기본 밝게(11/16 저녁 진기 「밝게 고정이 확실히 좋아. 앱도 밝게 시작」). 「어둡게」를 고른 사람만 어둡게 — 첫 화면이 그려지기 전에 적용해 깜빡임이 없게 -->
     <script>try{if(localStorage.getItem("gyeongang-theme")==="dark"){document.documentElement.dataset.theme="dark";document.querySelector('meta[name="color-scheme"]').content="dark"}}catch(e){}</script>
-    <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   </head>
   <body>
     <div id="root"></div>

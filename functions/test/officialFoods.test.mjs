@@ -30,6 +30,9 @@ test("저장 모양 — official_<nameKey> · createdBy official · toxic false 
   assert.equal(d.id, "official_시험사료어덜트");
   assert.equal(officialDocId("시험 사료 어덜트"), d.id);
   assert.equal(d.data.nameKey, "시험사료어덜트");
+  // 낱말 검색용 (2026-11-25) — 중간 낱말 「어덜트」로도 찾힌다
+  assert.ok(d.data.nameTokens.includes("어덜트"));
+  assert.ok(d.data.nameTokens.includes("사료"));
   assert.equal(d.data.createdBy, "official");
   assert.equal(d.data.toxic, false);
   assert.equal(d.data.prescription, true);

@@ -10,3 +10,38 @@ ui-debug.log*
 .firebase/
 web/test-results/
 web/playwright-report/
+# 마스코트 생성 원본(2~3MB×22) — 구글 드라이브 「견강하게/마스코트_비숑_2026-11-04」에 보관, 저장소엔 PROMPTS.md·final_sheet.jpg 만
+docs/design/2026-11-04/gen/*.png
+docs/design/2026-11-04/gen/preview/*
+!docs/design/2026-11-04/gen/preview/final_sheet.jpg
+docs/design/2026-11-04/shots/
+# 음식 아이콘 생성 원본(2~3MB×32) — 드라이브 「견강하게/마스코트_비숑_2026-11-04/07_음식아이콘」에 보관, 저장소엔 PROMPTS.md·스크립트·food_sheet.jpg 만
+docs/design/2026-11-05/gen/food/
+docs/design/2026-11-05/shots/
+
+docs/design/2026-11-05/help/*.png
+docs/design/2026-11-05/help/_sheet.jpg
+# 11/5 추가 포즈 7 (멘토 피드백 「화면마다 설명 캐릭터」) — 생성 원본(2~5MB×14) 은 드라이브 「마스코트_비숑_2026-11-04/08_추가포즈_1105」, 저장소엔 스크립트·sheet.jpg 만
+docs/design/2026-11-05/gen/dog2/*.png
+docs/design/2026-11-05/shots-*/
+docs/design/2026-11-05/_*.jpg
+docs/design/2026-11-05/_*.png
+docs/design/2026-11-05/gen/kibble/k*.png
+docs/design/2026-11-05/gen/kibble/_both.jpg
+docs/design/2026-11-05/qa/
+docs/design/2026-11-05/video/raw/
+docs/design/2026-11-05/video/out/
+docs/design/2026-11-05/video/work/
+docs/design/2026-11-05/video/check/
+
+# 11/6 눈 검사 캡처 (jar-probe · ime-probe)
+docs/design/2026-11-05/qa2/
+
+# 판넬 사진 원본 캡처 (panel-shots.spec.ts)
+docs/design/2026-11-06/panel/raw/
+
+# 심볼 시안 원본 png (11/11)
+docs/design/2026-11-11/symbol/*.png
+
+# 11/11 멘토 피드백 전후 캡처
+docs/design/2026-11-11/mentor/

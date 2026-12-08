@@ -1,6 +1,6 @@
 // 서버의 성분표 읽기 코드를 사진 한 장으로 바로 돌려보는 스크립트 (Firebase 없이).
 // 사용 (PowerShell, C:\gyeongang\functions 에서):
-//   $env:ANTHROPIC_API_KEY = "sk-ant-..."     ← 🔴 이 창에서만. 사용자 환경변수로 등록 금지 (Claude Code가 그 키로 과금됨)
+//   $env:ANTHROPIC_API_KEY = "sk-ant-..."     ← 🔴 이 창에서만. 사용자 환경변수로 등록 금지
 //   npm run try -- ..\..\MJC\실습\AI융합\sample_photos\sample_hills_en.jpg
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";

@@ -1,0 +1,48 @@
+rules_version = '2';
+// 견강하게 Cloud Storage 규칙 (2026-11-25 병원 기록 보관) — 지금 저장하는 파일은 병원 서류뿐.
+// 경로 vetDocs/{dogId}/{docId}/file.jpg|pdf. 그 강아지의 멤버(함께 보는 가족)만 읽는다 — Firestore dogs/{dogId}.members 를 직접 본다.
+// 올린 사람(파일 메타데이터 by)이 지운다 — 그 사람이 가족에서 빠졌으면 관리자도 (2026-11-29). 덮어쓰기는 없다 (다시 올리려면 지우고 새로).
+// 성분표 사진은 여기 오지 않는다 (서버 함수가 읽고 버린다). 새 경로를 열면 같은 PR 에서 /privacy 도 고친다 (CLAUDE.md)
+// 🔴 firestore.get 을 쓰는 규칙은 처음 배포할 때 Storage 가 Firestore 를 읽을 권한을 콘솔(또는 CLI 질문)에서 허락해야 한다
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isMember(dogId) {
+      return request.auth != null
+        && request.auth.uid in firestore.get(/databases/(default)/documents/dogs/$(dogId)).data.members;
+    }
+
+    // 🔴 2026-11-29 보안 점검 M4 — 올리기는 Firestore 병원 기록 문서(dogs/{dogId}/vetDocs/{docId})가 먼저 있어야 하고,
+    //    그 문서의 올린 사람·파일 자리가 이 파일과 같아야 한다. 전엔 문서 없이 아무 docId 로 10MB 씩 계속 올릴 수 있었다.
+    //    그래서 화면(web/src/lib/vetDocs.ts saveVetDoc)은 문서를 먼저 쓰고 파일을 올린다 (실패하면 문서를 지운다)
+    // 문서는 한 번만 읽는다 — Storage 규칙은 한 번에 Firestore 문서를 2개까지만 읽을 수 있다(개 문서 + 이 문서). 문서가 없으면 읽기가 실패해 거부된다
+    function vetDocMatches(dogId, docId, file) {
+      let d = firestore.get(/databases/(default)/documents/dogs/$(dogId)/vetDocs/$(docId)).data;
+      return d.by == request.auth.uid && d.storagePath == 'vetDocs/' + dogId + '/' + docId + '/' + file;
+    }
+    // 빠진 사람이 올린 파일은 관리자(members[0])도 지운다 (2026-11-29 M2 — firestore.rules leaverByManager 와 같은 선)
+    function leaverByManager(dogId) {
+      let members = firestore.get(/databases/(default)/documents/dogs/$(dogId)).data.members;
+      return members[0] == request.auth.uid && !(resource.metadata.by in members);
+    }
+
+    match /vetDocs/{dogId}/{docId}/{file} {
+      allow read: if isMember(dogId);
+      // 사진은 화면이 JPEG 로 다시 만들어 올린다 → jpg 와 pdf 두 가지만. 10MB 이하 (shared/vetDocs.ts VET_DOC_MAX_BYTES)
+      allow create: if isMember(dogId)
+        && request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && ((file == 'file.jpg' && request.resource.contentType == 'image/jpeg')
+          || (file == 'file.pdf' && request.resource.contentType == 'application/pdf'))
+        && request.resource.metadata.by == request.auth.uid
+        && vetDocMatches(dogId, docId, file);
+      // 덮어쓰기 = update → 막음. ⚠️ Storage 에뮬레이터는 같은 자리 두 번째 업로드도 create 로 봐서 시험에선 확인 못 한다 (11/25). 화면은 올릴 때마다 새 docId 라 덮어쓸 일이 없다
+      allow update: if false;
+      allow delete: if isMember(dogId) && (resource.metadata.by == request.auth.uid || leaverByManager(dogId));
+    }
+
+    // 나머지는 전부 닫는다
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

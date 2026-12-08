@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import nutrition from "../lib/shared/nutrition.js";
 import toxic from "../lib/shared/toxicFoods.js";
 
-const { estimateCarbPercent, estimateKcalPerKg, restingKcal, dailyKcalDetail, lifeStage, ageMonths, gramsPerDay } = nutrition;
+const { estimateCarbPercent, estimateKcalPerKg, restingKcal, dailyKcalDetail, lifeStage, ageMonths, gramsPerDay, vetPlanKcal } = nutrition;
 const { findToxic } = toxic;
 
 // 2026-10-30 기능 4차: 수정 Atwater(3.5·8.5·3.5) → NRC 4단계식 (국내 영양표준 2024 표 2-2~2-4). 아래 손계산은 전부 그 식으로 다시 했다.
@@ -200,8 +200,25 @@ test("열량 단위 환산 — kcal/100g 은 ×10, kcal/kg 그대로, 무게 모
   assert.equal(kcalPerKgFromNote("1165kcal/kg 198kcal/can"), 1165);
   assert.equal(kcalPerKgFromNote("198kcal/can"), null);
   assert.equal(kcalPerKgFromNote("L : 11~22 kg 약 75 kcal / M : 7~11 kg 약 50 kcal"), null); // kg 은 개 체중, 1개당 열량 (덴티페어리)
+  // 2026-11-19 영문 실험 — 괄호 낀 표기 · kcal 글자 없는 표기
+  assert.equal(kcalPerKgFromNote("370 (kcal/100g)"), 3700); // en_06 Hypro
+  assert.equal(kcalPerKgFromNote("92 per 100 g"), 920); // en_13 Tesco
+  assert.equal(kcalPerKgFromNote("75.0 kCal/100 g"), 750);
+  assert.equal(kcalPerKgFromNote("12 per treat"), null);
+  assert.equal(kcalPerKgFromNote("380 per cup"), null);
   assert.equal(kcalPerKgFromNote(null), null);
   assert.equal(kcalPerKgFromNote(""), null);
+  // 2026-11-26 점검 B3 — g 단위(숫자 없는 g = 1g)
+  assert.equal(kcalPerKgFromNote("3.6kcal/g"), 3600);
+  assert.equal(kcalPerKgFromNote("3.6 kcal / g"), 3600);
+  assert.equal(kcalPerKgFromNote("약 3.6Kcal/g"), 3600);
+  assert.equal(kcalPerKgFromNote("3.6 kcal per gram"), 3600);
+  assert.equal(kcalPerKgFromNote("g당 3.6kcal"), 3600);
+  assert.equal(kcalPerKgFromNote("1g당 3.6kcal"), 3600);
+  assert.equal(kcalPerKgFromNote("3.6 (kcal/g)"), 3600);
+  assert.equal(kcalPerKgFromNote("3.6 per g"), 3600);
+  assert.equal(kcalPerKgFromNote("12kcal/g"), null); // 12,000 kcal/kg — 말이 안 되는 값
+  assert.equal(kcalPerKgFromNote("100g당 350kcal"), 3500); // 숫자 붙은 g 은 그대로
 });
 
 test("제품 키 — 대소문자·공백·기호를 걷어내 같은 제품이면 같은 키 (2026-10-05)", async () => {
@@ -227,6 +244,26 @@ test("readLabel 하루 횟수 — API 가 요청을 거절한 실패만 돌려�
   assert.equal(isUnbilledFailure(new Error("refusal")), false);
   assert.equal(isUnbilledFailure(new Error("parse_failed:max_tokens")), false);
   assert.equal(isUnbilledFailure("x"), false);
+});
+
+test("readLabel 실패 원인 — 몰림·과부하는 busy, 사진은 photo, 설정은 server (2026-11-26 점검 B4)", async () => {
+  const label = await import("../lib/label.js");
+  const { labelFailure } = label.default ?? label;
+  const { createRequire } = await import("node:module");
+  const sdk = createRequire(import.meta.url)("@anthropic-ai/sdk");
+  const Anthropic = sdk.default ?? sdk;
+  const err = (status) => Anthropic.APIError.generate(status, { error: { message: "x" } }, "x", new Headers());
+  assert.deepEqual([labelFailure(err(429)).code, labelFailure(err(429)).reason], ["unavailable", "busy"]);
+  assert.deepEqual([labelFailure(err(529)).code, labelFailure(err(529)).reason], ["unavailable", "busy"]); // overloaded — 전엔 「다시 찍어」로 떴다
+  assert.equal(labelFailure(err(500)).reason, "busy");
+  assert.equal(labelFailure(new Anthropic.APIConnectionError({ message: "down" })).reason, "busy");
+  assert.deepEqual([labelFailure(err(401)).code, labelFailure(err(401)).reason], ["internal", "server"]);
+  assert.equal(labelFailure(err(403)).reason, "server");
+  assert.deepEqual([labelFailure(err(400)).code, labelFailure(err(400)).reason], ["invalid-argument", "photo"]);
+  assert.equal(labelFailure(new Error("refusal")).reason, "photo");
+  assert.equal(labelFailure(new Error("parse_failed:max_tokens")).reason, "photo");
+  assert.equal(labelFailure(new TypeError("boom")).reason, "server");
+  for (const e of [err(429), err(401), new Error("refusal"), "x"]) assert.match(labelFailure(e).message, /[가-힣]/);
 });
 
 // ── 2026-10-30 기능 4차 C — 강아지 성장식 (국내 영양표준 표 2-7b = FEDIAF VII-8b, Klein 2019) ──────────
@@ -358,7 +395,8 @@ test("비교 — 지금 데이터는 형식 검사 통과, 정렬은 가격 싼 
 test("비교 — 깨진 줄·판정 note·중복은 건너뛰고 경고, { method, items } 모양도 받는다", async () => {
   const { parseCompare, DEFAULT_METHOD } = (await import("../lib/shared/compare.js")).default;
   const ok = { kind: "feed", productName: "사료 가", brand: "b", prescription: false, crudeProtein: 26, crudeFat: 14, kcalPerKg: 3600, pricePerKg: 1, pricePer1000kcal: 1,
-    priceSource: { url: "https://x.example", date: "2026-10-30", packSize: "2kg", price: 2 }, nutritionSource: { url: "https://x.example" }, meets: { aafcoAdult: true, fediafAdult: true }, note: "" };
+    priceSource: { url: "https://x.example", date: "2026-10-30", packSize: "2kg", price: 2 }, nutritionSource: { url: "https://x.example" }, meets: { aafcoAdult: true, fediafAdult: true }, note: "",
+    popularity: { rank: null, source: "네이버플러스 스토어 많이 구매한 BEST (주간)", date: "2026-11-23" } }; // 11/25 인기순 칸 — 필수
   const r = parseCompare([ok, { ...ok, productName: "사료 나", note: "건강에 좋은 사료" }, { ...ok, productName: "사료 다", priceSource: { ...ok.priceSource, date: "2026-13-01" } },
     { ...ok, productName: "사료 라", kind: "human" }, ok]);
   assert.deepEqual(r.items.map((i) => i.productName), ["사료 가"]);
@@ -368,4 +406,139 @@ test("비교 — 깨진 줄·판정 note·중복은 건너뛰고 경고, { metho
   assert.deepEqual(o.method.criteria, ["기준 한 줄"]);
   assert.equal(o.items.length, 1);
   assert.deepEqual(parseCompare("x").items, []);
+});
+
+// 2026-11-27 A7 — 구매처 제휴 링크. 🔴 시험 값은 가짜 주소 (진짜 파트너 링크 아님)
+test("구매처 링크 — https · 허용 호스트만, 플랫폼끼리 섞이면 실패, 없으면 null", async () => {
+  const { parseCompareItem, isAffiliateUrl, AFFILIATE_HOSTS } = (await import("../lib/shared/compare.js")).default;
+  const ok = { kind: "feed", productName: "사료 가", brand: "b", prescription: false, crudeProtein: 26, crudeFat: 14, kcalPerKg: 3600, pricePerKg: 1, pricePer1000kcal: 1,
+    priceSource: { url: "https://x.example", date: "2026-10-30", packSize: "2kg", price: 2 }, nutritionSource: { url: "https://x.example" }, meets: { aafcoAdult: true, fediafAdult: true }, note: "",
+    popularity: { rank: null, source: "네이버플러스 스토어 많이 구매한 BEST (주간)", date: "2026-11-23" } };
+  const parse = (buy) => { const e = []; const r = parseCompareItem({ ...ok, buy }, e); return { r, e }; };
+  assert.equal(parse(undefined).r.buy, null);
+  assert.equal(parse({}).r.buy, null); // 링크가 하나도 없으면 없는 것과 같다
+  assert.equal(parse({ checkedAt: "2026-11-27" }).r.buy, null);
+  assert.deepEqual(parse({ coupang: "https://link.coupang.com/a/TEST01", checkedAt: "2026-11-27" }).r.buy, { coupang: "https://link.coupang.com/a/TEST01", checkedAt: "2026-11-27" });
+  assert.deepEqual(parse({ naver: "https://naver.me/TEST02" }).r.buy, { naver: "https://naver.me/TEST02" });
+  { const e = []; assert.equal(parseCompareItem({ ...ok, prescription: true, buy: { coupang: "https://link.coupang.com/a/TEST01" } }, e), null); assert.ok(e.some((m) => m.includes("처방식"))); } // 처방식엔 링크 X
+  for (const bad of [
+    { coupang: "http://link.coupang.com/a/TEST01" },        // https 아님
+    { coupang: "https://www.coupang.com/vp/products/1" },  // 파트너 링크 아님 (그냥 상품 주소)
+    { coupang: "https://link.coupang.com.evil.example/a" }, // 비슷한 이름
+    { coupang: "https://naver.me/TEST02" },                // 플랫폼이 섞임
+    { naver: "https://smartstore.naver.com/x/products/1" },
+    { naver: "https://user:pw@naver.me/x" },
+    { naver: "https://naver.me:8443/x" },
+    { naver: "javascript:alert(1)" },
+    { coupang: "https://link.coupang.com/a/TEST01", checkedAt: "2026-13-01" },
+    { amazon: "https://amzn.to/x" },
+    // 2026-11-27 검토: URL 해석기는 풀어 주지만 적힌 글자가 다른 것 · 우회 시도
+    { naver: "https:naver.me/x" },                          // 슬래시 없음
+    { naver: "https://@naver.me/x" },                       // 빈 계정 정보
+    { naver: "https://naver.me:443/x" },                    // 기본 포트도 적지 않는다
+    { naver: " https://naver.me/x" },                       // 앞 공백
+    { naver: "https://na	ver.me/x" },                      // 탭
+    { naver: "https://ｎａｖｅｒ.me/x" },                    // 전각 글자
+    { coupang: "https://link.coupang。com/a/x" },           // 전각 마침표
+    { coupang: "https://link.coupang.com./a/x" },           // 끝 점
+    { coupang: "https://link.coupang.com\@evil.example/a" }, // 역슬래시
+    { coupang: "https://link.coupang.com@evil.example/a" }, // 계정 정보 자리에 호스트
+    { coupang: "https://evil.example/https://link.coupang.com/a" },
+    { coupang: "https://evil.example#@link.coupang.com" },
+    { coupang: "https://sub.link.coupang.com/a/x" },        // 하위 도메인
+    { naver: "https://nаver.me/x" },                        // 키릴 а
+    { naver: "https://naver.me" },                          // 경로 없음
+    "https://link.coupang.com/a/TEST01",
+  ]) { const { r, e } = parse(bad); assert.equal(r, null, JSON.stringify(bad)); assert.ok(e.some((x) => x.startsWith("buy")), JSON.stringify(bad)); }
+  assert.equal(isAffiliateUrl("coupang", "https://LINK.COUPANG.COM/a/x"), true);
+  // genData 의 빌드 전 검사와 같은 목록이어야 한다
+  const scripts = await import("../scripts/affiliateHosts.mjs");
+  assert.deepEqual(JSON.parse(JSON.stringify(AFFILIATE_HOSTS)), scripts.AFFILIATE_HOSTS);
+  assert.deepEqual(scripts.checkBuyLinks([{ ...ok, buy: { coupang: "https://link.coupang.com/a/TEST01", naver: "https://naver.me/TEST02" } }]), []);
+  assert.equal(scripts.checkBuyLinks([{ ...ok, buy: { coupang: "https://evil.example/a" } }, { ...ok, buy: { naver: "http://naver.me/x" } }, { ...ok, buy: { x: "1" } }]).length, 3);
+  assert.deepEqual(scripts.checkBuyLinks({ items: [ok] }), []);
+  assert.equal(scripts.checkBuyLinks([{ ...ok, prescription: true, buy: { coupang: "https://link.coupang.com/a/TEST01" } }]).length, 1); // 처방식엔 링크 X
+  for (const v of ["https:naver.me/x", "https://@naver.me/x", " https://naver.me/x", "https://ｎａｖｅｒ.me/x", "https://naver.me:443/x"]) assert.equal(scripts.checkBuyLinks([{ ...ok, buy: { naver: v } }]).length, 1, v);
+});
+
+// 2026-11-29 법·문구 점검 M1 — 효과 낱말이 든 제품명엔 구매처 링크 금지 (두 검사가 같은 낱말 목록)
+test("구매처 링크 — 제품명에 효과 낱말이 있으면 막는다 (compare.ts · genData 검사 둘 다)", async () => {
+  const { parseCompareItem, EFFICACY_NAME_WORDS, EFFICACY_EXEMPT, efficacyWordsIn } = (await import("../lib/shared/compare.js")).default;
+  const scripts = await import("../scripts/affiliateHosts.mjs");
+  assert.deepEqual([...EFFICACY_NAME_WORDS], scripts.EFFICACY_NAME_WORDS);
+  assert.deepEqual([...EFFICACY_EXEMPT], scripts.EFFICACY_EXEMPT);
+  for (const p of [...EFFICACY_EXEMPT, ...EFFICACY_NAME_WORDS]) assert.doesNotMatch(p, /\(\?<[!=]/, `옛 사파리에서 오류: ${p}`);
+  assert.equal(new Set(EFFICACY_NAME_WORDS).size, EFFICACY_NAME_WORDS.length, "겹치는 낱말 없음");
+  const ok = { kind: "feed", productName: "사료 가", brand: "b", prescription: false, crudeProtein: 26, crudeFat: 14, kcalPerKg: 3600, pricePerKg: 1, pricePer1000kcal: 1,
+    priceSource: { url: "https://x.example", date: "2026-10-30", packSize: "2kg", price: 2 }, nutritionSource: { url: "https://x.example" }, meets: { aafcoAdult: true, fediafAdult: true }, note: "",
+    popularity: { rank: null, source: "네이버플러스 스토어 많이 구매한 BEST (주간)", date: "2026-11-23" } };
+  const buy = { coupang: "https://link.coupang.com/a/TEST01" };
+  for (const name of ["밥이보약 DOG 튼튼한 관절", "맘오리 다이어트안심 슬라이스", "고! 솔루션 센서티브 LID 오리", "덴티페어리 클로로필", "Sensitive Skin Salmon", "Adult Light",
+    // 11/29 더한 것 · 띄어쓰기 · 예외 말이 있어도 다른 낱말이면 막는다
+    "덴타스틱스", "Hypoallergenic Duck", "하이포알러제닉", "유리너리 S/O", "웨이트 컨트롤", "Overweight Care", "조인트 케어", "장 건강", "장건강", "간 건강", "입냄새 제거", "Dental Chew",
+    "결석 예방", "당뇨 관리", "밥이보약 DOG 알맞은 체형", "하루유산균 리얼미트 혼합", "사이언스 다이어트 어덜트 라이트", "사이언스 다이어트 퍼펙트 웨이트", "오리 심장 건강", "심장 케어", "어덜트라이트",
+    "닭 심장병 관리", "소 심장 영양제", "오리 심장 서포트", "한우 심장에 좋은 육포", "Cardiac Support", "더마 케어", "구취 제거 껌", "슬개골 보호", "Immune Boost", "Kidney Care", "치아씨드 치아 케어 껌"]) {
+    const e = []; assert.equal(parseCompareItem({ ...ok, productName: name, buy }, e), null, name); assert.ok(e.some((m) => m.startsWith("buy") && m.includes("효과 낱말")), name);
+    assert.equal(scripts.checkBuyLinks([{ ...ok, productName: name, buy }]).length, 1, name);
+    // 링크가 없으면 제품 줄은 그대로 들어간다 (제품명 옮기기는 허용)
+    assert.ok(parseCompareItem({ ...ok, productName: name }, []), name);
+  }
+  for (const name of ["도그랑 클래식", "나우 프레쉬 스몰브리드 어덜트", "오래 먹는 한우 롱츄 황태",
+    "힐스 사이언스 다이어트 퍼피", "Hill's Science Diet Adult", "Limited Ingredient Diet 연어", "네츄럴 딜라이트 치킨", "Delight Chicken Stew", "소 심장 육포", "오리심장 져키", "동결건조 닭 심장", "닭연골 져키", "치아씨드 쿠키", "치아 씨드 비스킷"]) {
+    assert.deepEqual(efficacyWordsIn(name), [], name);
+    assert.ok(parseCompareItem({ ...ok, productName: name, buy }, []).buy, name);
+    assert.deepEqual(scripts.checkBuyLinks([{ ...ok, productName: name, buy }]), [], name);
+  }
+});
+
+// 2026-11-29 법·문구 점검 H2 — 기준 비교 줄은 조단백·조지방만 본 것이 드러나게, 미만은 숫자로, 처방식·간식은 없음
+test("meetsLine — 범위를 문장에 넣고, 미만 낱말 없이 숫자, 처방식·간식은 null", async () => {
+  const { meetsLine, COMPARE_ITEMS } = (await import("../lib/shared/compare.js")).default;
+  const base = { meets: { aafcoAdult: true, fediafAdult: true }, prescription: false, dmProtein: 27.8, dmFat: 11.1 };
+  assert.equal(meetsLine(base), "조단백·조지방은 AAFCO 2014 · FEDIAF 2025 성견 최소치(건물 기준) 이상");
+  const low = meetsLine({ ...base, meets: { aafcoAdult: false, fediafAdult: false }, dmProtein: 16.24, dmFat: null });
+  assert.equal(low, "건물 기준 조단백 이 제품 16.2% · 조지방 이 제품 모름 (AAFCO 2014 · FEDIAF 2025 성견 최소치 조단백 18.0% · 조지방 5.5%)");
+  assert.doesNotMatch(low, /미만|부족|이상/);
+  assert.equal(meetsLine({ ...base, prescription: true }), null);
+  assert.equal(meetsLine({ ...base, meets: null }), null);
+  for (const i of COMPARE_ITEMS) { const l = meetsLine(i); if (l) assert.match(l, /조단백/); if (i.kind === "treat" || i.prescription) assert.equal(l, null); }
+});
+
+test("구매처 링크 — 있든 없든 줄 세우기 · 고르기 결과가 같다 (정렬 · 강조 영향 0)", async () => {
+  const { COMPARE_ITEMS, sortCompare, filterCompare } = (await import("../lib/shared/compare.js")).default;
+  const withBuy = COMPARE_ITEMS.map((i, n) => ({ ...i, buy: n % 2 ? { coupang: "https://link.coupang.com/a/TEST" + n } : n % 3 ? { naver: "https://naver.me/T" + n } : null }));
+  const noBuy = COMPARE_ITEMS.map((i) => ({ ...i, buy: null }));
+  const ids = (xs) => xs.map((x) => x.id);
+  for (const kind of ["feed", "treat"]) for (const by of ["popularity", "pricePer1000kcal", "pricePerKg", "crudeProtein", "crudeFat"]) for (const dir of ["asc", "desc"]) for (const basis of ["asFed", "dm"]) {
+    assert.deepEqual(ids(sortCompare(withBuy, kind, by, { dir, basis })), ids(sortCompare(noBuy, kind, by, { dir, basis })), `${kind} ${by} ${dir} ${basis}`);
+  }
+  for (const f of [{}, { lifeStage: "adult" }, { size: "small", hideUnknown: true }, { exclude: ["닭"] }]) assert.deepEqual(ids(filterCompare(withBuy, f)), ids(filterCompare(noBuy, f)));
+});
+
+// 2026-11-16 인터뷰 근거 기능 1 — 병원에서 받은 양의 열량
+test("vetPlanKcal — 봉투 표기 우선, 없으면 추정, 둘 다 없으면 null", () => {
+  assert.equal(vetPlanKcal(40, { kcalPerKg: 3800 }), 152);
+  assert.equal(vetPlanKcal(40, { kcalPerKg: 3800, kcalEstimated: 3500 }), 152);
+  assert.equal(vetPlanKcal(40, { kcalPerKg: null, kcalEstimated: 3500 }), 140);
+  assert.equal(vetPlanKcal(40, { kcalPerKg: 0, kcalEstimated: 3500 }), 140); // 0 은 표기 없음으로
+  assert.equal(vetPlanKcal(40, { kcalPerKg: null }), null);
+  assert.equal(vetPlanKcal(40, {}), null);
+  assert.equal(vetPlanKcal(40, null), null);
+  assert.equal(vetPlanKcal(0, { kcalPerKg: 3800 }), null);
+  assert.equal(vetPlanKcal(33.3, { kcalPerKg: 3650 }), 122); // 121.545 → 반올림
+});
+
+// 2026-11-29 점검 B15 · B20
+test("열량 원문 — kg 이 개 체중으로만 있고 /100g 이 있으면 100g 기준 (10배 낮게 잡지 않는다)", () => {
+  const { kcalPerKgFromNote } = nutrition;
+  assert.equal(kcalPerKgFromNote("350 kcal/100g (체중 5 kg 기준)"), 3500);
+  assert.equal(kcalPerKgFromNote("3,500 kcal ME/kg"), 3500);
+  assert.equal(kcalPerKgFromNote("kg당 3600kcal"), 3600);
+  assert.equal(kcalPerKgFromNote("11~22 kg 약 75 kcal"), null); // 덴티페어리 그대로
+});
+test("나이 — 서울 연·월 기준 (UTC 서버가 매달 1일 새벽에 한 달 적게 세던 것)", () => {
+  // 2026-12-01 00:30 서울 = 2026-11-30 15:30 UTC
+  const seoulDec1 = new Date(Date.UTC(2026, 10, 30, 15, 30));
+  assert.equal(ageMonths("2026-11", seoulDec1), 1);
+  assert.equal(ageMonths("2025-12", seoulDec1), 12);
 });

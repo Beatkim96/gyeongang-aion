@@ -4,7 +4,7 @@
 // 🔴 성분 숫자는 AI 가 만들지 않는다. 제조사(또는 공식 수입사) 공식 페이지의 표기를 사람이 아닌 에이전트가 옮겨 적고,
 //    다른 에이전트 2번 검수(checked2)를 통과한 줄만 넣는다. 여기는 「형식」만 본다 — 숫자가 맞는지는 검수가 본다.
 // 🔴 숫자 범위는 firestore.rules 의 validFood 와 같게. 둘 중 하나를 바꾸면 다른 쪽도.
-import { foodNameKey } from "./shared/foodKey";
+import { foodNameKey, foodNameTokens } from "./shared/foodKey";
 import { estimateKcalPerKg, kcalPerKgFromNote } from "./shared/nutrition";
 import { OFFICIAL_CREATOR } from "./shared/types";
 
@@ -117,6 +117,7 @@ export function toFoodDoc(row: OfficialRow) {
       kind: row.kind,
       productName: row.productName.trim(),
       nameKey: foodNameKey(row.productName.trim()),
+      nameTokens: foodNameTokens(row.productName.trim(), row.brand.trim()), // 낱말 검색용 — 「덴티」처럼 라인명으로 찾기 (2026-11-25)
       brand: row.brand.trim(),
       ...nums,
       kcalPerKg: kcalPerKg ?? null, // 공식 표기가 없으면 null — 화면은 kcalEstimated 로 「추정」 뱃지

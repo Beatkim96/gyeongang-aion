@@ -1,4 +1,5 @@
-/** 구글 공식 G 로고 (로그인 버튼용). 색은 구글 규정값 그대로라 테마 변수가 아니라 여기 둔다 */
+/** 구글 공식 G 로고 (로그인 버튼용). 색은 구글 규정값 그대로라 테마 변수가 아니라 여기 둔다.
+ *  🐶 「강아지가 보는 색만 · 값은 tokens.css 한 곳」 규칙(CLAUDE.md)의 유일한 예외 — 빨강·초록이 든 남의 로고라 바꾸지 않는다 (11/29 점검 L11) */
 export function GoogleG() {
   return (
     <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">

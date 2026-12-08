@@ -45,6 +45,22 @@ export async function upscaleIfSmall(
   }
 }
 
+/**
+ * 사진이 실제로 열리는지 + 진짜 형식 (2026-11-29 보안 점검 L2). AI 를 부르기 전에 본다 — 못 열면 null.
+ * 전엔 깨진 base64 를 보내면 Anthropic 이 400 으로 거절 → 횟수를 돌려줘서, 하루 상한에 안 걸리고 무한히 함수·쓰기 비용을 낼 수 있었다.
+ * 형식은 사진 머리(sharp)에서 읽는다 — 화면이 보낸 mimeType 과 달라도 실제 형식으로 보낸다 (다르면 Anthropic 이 400)
+ */
+export async function imageMime(imageBase64: string): Promise<AllowedMime | null> {
+  try {
+    const meta = await sharp(Buffer.from(imageBase64, "base64")).metadata();
+    if (!meta.width || !meta.height) return null;
+    const byFormat: Record<string, AllowedMime> = { jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
+    return byFormat[meta.format ?? ""] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 // 🔴 실험에서 잰 모델 그대로. Sonnet 5.5는 같은 가격이라 다음 실험 후보 — 결과 보고 바꿀 것
 export const PRIMARY_MODEL = "claude-sonnet-5";
 export const FALLBACK_MODEL: string | null = null;
@@ -55,6 +71,8 @@ const PRICE: Record<string, [number, number]> = {
   "claude-sonnet-5": [2, 10],
   "claude-sonnet-5-5": [2, 10],
   "claude-opus-5": [5, 25],
+  "claude-opus-5-5": [4, 20], // AI 전화 실험실(callLab.ts) — 2026-11-27
+  "claude-opus-4-8": [5, 25], // 서버 쪽 거절 대체(fallbacks "default")가 고를 수 있는 모델 — 비용 표시가 0 으로 새지 않게
 };
 export function costKrw(model: string, inputTokens: number, outputTokens: number, fx = 1400): number {
   const [i, o] = PRICE[model] ?? [0, 0];
@@ -120,7 +138,7 @@ async function readOnce(client: Anthropic, model: string, imageBase64: string, m
   const started = Date.now();
   const response = await client.messages.parse({
     model,
-    max_tokens: 2048, // 결과는 JSON 한 덩어리(수백 토큰)라 이 정도면 충분
+    max_tokens: 2048, // 보통 JSON 수백 토큰. 반쯤 가려진 표(en_03 손가락 10%)에서 반복하다 잘리는 경우가 있는데 4096 으로 올려도 똑같이 잘렸다 → 올리면 실패 비용만 2배라 2048 유지 (2026-11-19)
     messages: [
       {
         role: "user",
@@ -178,9 +196,43 @@ export async function readLabel(client: Anthropic, imageBase64: string, mimeType
 }
 
 /**
- * 하루 횟수를 돌려줄 실패인가 — Anthropic API 가 요청 자체를 거절한 경우(429·401·400·5xx 등)만.
- * 응답을 받은 뒤의 실패(refusal · parse_failed:max_tokens 등)는 이미 과금돼서 돌려주지 않는다 (2026-10-18 점검)
+ * 하루 횟수를 돌려줄 실패인가 — Anthropic 이 「우리 쪽 사정과 무관하게」 요청을 안 받은 경우만:
+ *   429(몰림) · 401/403(키·권한 — 우리 설정 문제) · 5xx/529(AI 서버 과부하).
+ * 응답을 받은 뒤의 실패(refusal · parse_failed:max_tokens 등)는 이미 과금돼서 돌려주지 않는다 (2026-10-18 점검).
+ * 🔴 2026-11-29 보안 점검 L2 — 400·413 등 「보낸 내용 탓」 거절은 돌려주지 않는다. 깨진 사진을 보내 400 → 환불을 반복하면 상한에 안 걸리고 무한히 호출됐다.
+ *    연결 끊김·시간 초과(status 없음)도 돌려주지 않는다 — Anthropic 쪽에선 처리·과금됐을 수 있다.
+ *    (사진이 열리는지는 index.ts·vetDocs.ts 가 호출 전에 imageMime 으로 먼저 본다 — 보통 사용자는 400 을 거의 안 만난다)
  */
 export function isUnbilledFailure(e: unknown): boolean {
-  return e instanceof Anthropic.APIError;
+  if (!(e instanceof Anthropic.APIError) || typeof e.status !== "number") return false;
+  return e.status === 429 || e.status === 401 || e.status === 403 || e.status >= 500;
+}
+
+/**
+ * 성분표 읽기 실패 → 화면에 보낼 오류 (2026-11-26 점검 B4).
+ * 전엔 원인이 달라도 화면이 전부 「다시 찍어 주세요」로 바꿔서, 서버가 바쁠 때도 사진 탓을 했다.
+ * reason 은 HttpsError details 로 같이 간다 — 화면(web/src/lib/labelError.ts)이 이걸로 문구를 고른다.
+ *   busy  = 몰림·AI 서버 과부하(429·529·5xx) → 잠시 뒤 다시. 사진은 그대로 다시 보내면 된다
+ *   photo = 사진 자체를 못 읽음(400 · 거절 · 결과가 끝까지 안 나옴) → 다시 찍기
+ *   server = 키·설정 같은 우리 쪽 문제 → 사진 탓 아님
+ * 하루 상한(resource-exhausted · reason limit)과 사진 형식·크기(invalid-argument · photo)는 index.ts 가 앞에서 따로 낸다.
+ */
+export type LabelFailureReason = "busy" | "photo" | "server" | "limit";
+export function labelFailure(e: unknown): { code: "unavailable" | "invalid-argument" | "internal"; message: string; reason: LabelFailureReason } {
+  if (e instanceof Anthropic.RateLimitError) return { code: "unavailable", message: "지금 요청이 몰려요. 잠시 뒤 같은 사진으로 다시 해 주세요.", reason: "busy" };
+  if (e instanceof Anthropic.AuthenticationError || e instanceof Anthropic.PermissionDeniedError) {
+    return { code: "internal", message: "서버 설정 문제예요. 사진 문제는 아니니 관리자에게 알려 주세요.", reason: "server" };
+  }
+  if (e instanceof Anthropic.BadRequestError) return { code: "invalid-argument", message: "사진을 읽을 수 없어요. 다른 사진으로 해 주세요.", reason: "photo" };
+  // 529 overloaded · 500 · 503 — AI 서버가 잠깐 못 받는 것. 연결이 끊긴 것(status 없음)도 같은 안내
+  if (e instanceof Anthropic.APIError && (e.status === undefined || e.status >= 500)) {
+    return { code: "unavailable", message: "AI 서버가 잠시 바빠요. 잠시 뒤 같은 사진으로 다시 해 주세요.", reason: "busy" };
+  }
+  if (e instanceof Anthropic.APIError) return { code: "internal", message: `서버에서 읽기를 못 했어요 (${e.status}). 잠시 뒤 다시 해 주세요.`, reason: "server" };
+  if (e instanceof Error && e.message === "refusal") return { code: "invalid-argument", message: "이 사진은 읽을 수 없어요. 성분표만 나오게 다시 찍어 주세요.", reason: "photo" };
+  // 응답은 왔는데 표를 다 못 옮김 — 반쯤 가려진 표에서 같은 글자를 반복하다 잘리는 경우 (2026-11-19 en_03)
+  if (e instanceof Error && e.message.startsWith("parse_failed")) {
+    return { code: "invalid-argument", message: "표를 끝까지 읽지 못했어요. 성분표 전체가 보이게, 손가락·반사광이 가리지 않게 다시 찍어 주세요.", reason: "photo" };
+  }
+  return { code: "internal", message: "서버에서 문제가 생겼어요. 잠시 뒤 다시 해 주세요.", reason: "server" };
 }

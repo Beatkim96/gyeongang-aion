@@ -5,7 +5,7 @@ import notebook from '../../assets/3d/notebook.webp'
 
 const CARDS = [
   { title: '숫자만 보여줘요', line: '권장 533 kcal 중 386 kcal 처럼요.', img: magnifier },
-  { title: '사진은 저장하지 않아요', line: '숫자를 읽고 나면 바로 버려요.', img: camera },
+  { title: '사진은 저장하지 않아요', line: '견강하게는 숫자만 읽고 사진은 남기지 않아요.', img: camera },
   { title: '위험 식품은 고정 목록으로', line: '목록에 없으면 없다고 말해요.', img: notebook },
 ]
 

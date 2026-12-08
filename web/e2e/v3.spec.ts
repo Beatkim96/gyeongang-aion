@@ -1,7 +1,7 @@
 // 기능 3차 (2026-10-28 설계 docs/superpowers/specs/2026-10-28-v3-features-design.md) — 기능마다 폰·PC 로 돈다.
 // 🔴 판정·추천 문구가 없는지도 같이 본다 (숫자와 사실만).
 import { expect, request, test, type Page } from '@playwright/test'
-import { login, noSideScroll, registerDog, reset, seedFood } from './helpers'
+import { login, noSideScroll, openHelp, registerDog, reset, seedFood } from './helpers'
 
 const FS = 'http://127.0.0.1:8085/v1/projects/gyeongang-164e8/databases/(default)/documents'
 const OWNER = { Authorization: 'Bearer owner' } // 에뮬레이터에서 규칙을 건너뛰는 관리자 표시
@@ -49,12 +49,12 @@ test('성별: 등록 때 고르고, 정보 고치기로 바꾸거나 지우고, 
   await noSideScroll(page)
   await page.getByLabel('성별 (선택)').selectOption({ label: '수컷' })
   await page.getByRole('button', { name: '저장' }).click()
-  await page.waitForURL(/\/dogs$/)
+  await page.waitForURL(/\/dogs\?dog=/)
   await expect(page.getByLabel('성별')).toHaveText('수컷')
   await page.getByRole('link', { name: '정보 고치기' }).click()
   await page.getByLabel('성별 (선택)').selectOption({ label: '고르지 않음' })
   await page.getByRole('button', { name: '저장' }).click()
-  await page.waitForURL(/\/dogs$/)
+  await page.waitForURL(/\/dogs\?dog=/)
   await expect(page.getByLabel('성별')).toHaveCount(0)
   expect((await getDocJson(`dogs/${dogId}`))!.fields.sex).toBeUndefined()
   // 성별은 계산에 안 쓴다 — 하루 권장은 그대로
@@ -85,7 +85,7 @@ test('산책 기록: 오늘 화면에서 분을 남기면 목록·합계, 이번
   await expect(list).toHaveCount(2)
   await expect(main).toContainText('오늘 산책 40분')
   // 권장 열량은 개 정보의 하루 산책 시간(60분)으로 — 산책 기록과 상관없이 533 kcal
-  await expect(main).toContainText('권장 533 kcal')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuemax', '533')
   await expect(main).not.toContainText(JUDGE)
   await expect(main).not.toContainText(/부족|많이 걸|적게 걸/)
   await noSideScroll(page)
@@ -117,14 +117,18 @@ test('PWA: 매니페스트 · 아이콘 · 서비스 워커 파일이 있다', a
   expect((await page.request.get('/icons/apple-touch-icon-180.png')).ok()).toBeTruthy()
   const sw = await page.request.get('/firebase-messaging-sw.js')
   expect(sw.ok()).toBeTruthy()
-  expect(await sw.text()).not.toContain("addEventListener('fetch'") // 오프라인 캐시 없음
-  await page.goto('/help')
+  expect(await sw.text()).toContain("addEventListener('push'")
+  await openHelp(page)
+  // 오프라인 기능(2026-11-29)은 빌드 결과물에서만 켜진다 — 개발 서버·e2e 에서는 등록하지 않는다 (load 뒤 3초에 등록하므로 그보다 길게 본다). 실제 동작은 test:offline
+  await page.waitForTimeout(4000)
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0)
   await expect(page.locator('link[rel=manifest]')).toHaveAttribute('href', '/manifest.webmanifest')
 })
 
 test('설치 안내: 브라우저가 설치 이벤트를 주면 「홈 화면에 추가」 버튼, 누르면 설치 창을 부른다', async ({ page }) => {
   await login(page, 'install@example.com', '설치'); await registerDog(page, '보리')
-  await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '우리 강아지' }).click()
+  // 홈 화면에 추가 안내는 「내 정보」(/me) 에 있다 (2026-11-04 개편)
+  await page.getByRole('navigation', { name: '바로가기' }).getByRole('link', { name: '내 정보' }).click()
   await page.evaluate(() => {
     const e = new Event('beforeinstallprompt', { cancelable: true }) as Event & { prompt: () => Promise<void> }
     e.prompt = () => { (window as unknown as { prompted: boolean }).prompted = true; return Promise.resolve() }
@@ -141,7 +145,7 @@ test('설치 안내: 브라우저가 설치 이벤트를 주면 「홈 화면에
 test('설치 안내: 아이폰 사파리는 공유 → 홈 화면에 추가 글, 이미 설치했거나 카톡 안이면 안 보인다', async ({ browser, baseURL }) => {
   const iphone = await browser.newContext({ baseURL, userAgent: IPHONE_UA, viewport: { width: 390, height: 844 } })
   const p1 = await iphone.newPage()
-  await p1.goto('/help')
+  await openHelp(p1)
   await expect(p1.getByText(IOS_TEXT)).toBeVisible()
   await expect(p1.getByRole('button', { name: '홈 화면에 추가' })).toHaveCount(0)
   await noSideScroll(p1)
@@ -149,14 +153,14 @@ test('설치 안내: 아이폰 사파리는 공유 → 홈 화면에 추가 글,
   const installed = await browser.newContext({ baseURL, userAgent: IPHONE_UA })
   await installed.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }))
   const p2 = await installed.newPage()
-  await p2.goto('/help')
-  await expect(p2.getByRole('heading', { name: '폰 홈 화면에 추가하려면?' })).toBeVisible()
+  await openHelp(p2)
+  await expect(p2.getByRole('heading', { name: '홈 화면에 추가는?' })).toBeVisible()
   await expect(p2.getByText(IOS_TEXT)).toHaveCount(0)
   await installed.close()
   const kakao = await browser.newContext({ baseURL, userAgent: `${IPHONE_UA} KAKAOTALK 10.8.0` })
   const p3 = await kakao.newPage()
-  await p3.goto('/help')
-  await expect(p3.getByRole('heading', { name: '폰 홈 화면에 추가하려면?' })).toBeVisible()
+  await openHelp(p3)
+  await expect(p3.getByRole('heading', { name: '홈 화면에 추가는?' })).toBeVisible()
   await expect(p3.getByText(IOS_TEXT)).toHaveCount(0)
   await kakao.close()
 })
@@ -164,7 +168,8 @@ test('설치 안내: 아이폰 사파리는 공유 → 홈 화면에 추가 글,
 test('가족 알림: 차단돼 있으면 설정 안내 · 혼자면 「알림 받기」 보통 버튼, 가족이 2명 이상이면 강조', async ({ page }) => {
   await login(page, 'push@example.com', '알림'); await registerDog(page, '보리')
   const dogId = dogIdOf(page)
-  await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '우리 강아지' }).click()
+  // 가족 알림은 「내 정보」(/me) 에 있다 (2026-11-04 개편)
+  await page.getByRole('navigation', { name: '바로가기' }).getByRole('link', { name: '내 정보' }).click()
   const box = page.getByRole('group', { name: '가족 알림' })
   await expect(box).toContainText('가족이 사료 · 간식 · 사람 음식 · 산책을 기록하면 이 폰으로 알림이 와요.')
   // 헤드리스 브라우저 기본 = 알림 거부 → 켜는 버튼 대신 설정 안내
@@ -185,11 +190,32 @@ test('가족 알림: 차단돼 있으면 설정 안내 · 혼자면 「알림 �
   await expect(box.getByRole('button', { name: '알림 받기' })).toHaveClass(/btn-primary/)
 })
 
+test('가족 알림: 허용 답이 안 오면 단계를 보여 주고, 30초 뒤 멈춘 곳을 남긴다 (2026-12-02 「켜는 중…」 멈춤)', async ({ page }) => {
+  await login(page, 'push-stuck@example.com', '멈춤'); await registerDog(page, '보리')
+  // 허용 창이 안 뜨는 폰을 흉내 — 묻기는 영영 끝나지 않는다
+  await page.addInitScript(() => {
+    Object.defineProperty(Notification, 'permission', { get: () => 'default' })
+    Notification.requestPermission = () => new Promise(() => {})
+  })
+  await page.goto('/me')
+  const box = page.getByRole('group', { name: '가족 알림' })
+  await page.clock.install()
+  await box.getByRole('button', { name: '알림 받기' }).click()
+  await expect(box.getByRole('button', { name: '허용을 기다리는 중…' })).toBeDisabled()
+  await expect(box).toContainText('알림 허용 창이 뜨면 「허용」을 눌러 주세요.')
+  await page.clock.fastForward(31_000)
+  await expect(box).toContainText('알림 허용 답을 기다리다 멈췄어요.')
+  await expect(box).toContainText('멈춘 곳: 1/4 알림 허용(시간 초과) · 알림 허용: 아직 안 정함')
+  // 다시 누를 수 있다
+  await expect(box.getByRole('button', { name: '알림 받기' })).toBeEnabled()
+  await noSideScroll(page)
+})
+
 test('가족 알림: 아이폰 사파리 탭에서는 홈 화면에 추가 안내가 먼저', async ({ browser, baseURL }) => {
   const iphone = await browser.newContext({ baseURL, userAgent: IPHONE_UA, viewport: { width: 390, height: 844 } })
   const page = await iphone.newPage()
   await login(page, 'push-ios@example.com', '아이폰'); await registerDog(page, '보리')
-  await page.goto('/dogs')
+  await page.goto('/me')
   const box = page.getByRole('group', { name: '가족 알림' })
   await expect(box).toContainText('아이폰은 홈 화면에 추가한 뒤')
   await expect(box.getByRole('button', { name: '알림 받기' })).toHaveCount(0)
@@ -203,7 +229,7 @@ test('제품 미리 등록: 공식 제품은 「제조사 표기」 + 출처 링
   await seedFood('official_공식시험처방', { kind: 'feed', productName: '공식 시험 처방', nameKey: '공식시험처방', crudeProtein: 18, crudeFat: 10, kcalPerKg: null, kcalEstimated: 3500, toxic: false, createdBy: 'official', sourceUrl: 'https://maker.example.com/vet', sourceCheckedAt: '2026-10-27', prescription: true })
   await seedFood('user-same', { kind: 'feed', productName: '공식 시험 사료', nameKey: '공식시험사료', kcalPerKg: 3400, toxic: false, createdBy: 'someone' })
   await login(page, 'official@example.com', '공식'); await registerDog(page, '보리')
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByLabel(/제품 검색/).fill('공식')
   const results = page.getByRole('region', { name: '음식 검색 결과' })
   await expect(results.getByRole('button', { name: '공식 시험 사료', exact: true })).toHaveCount(2) // 공식 · 사용자 둘 다

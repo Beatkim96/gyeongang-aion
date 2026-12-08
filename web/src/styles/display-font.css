@@ -1,0 +1,37 @@
+/* 둥근 글꼴을 어디에 쓰나 (11/17 진기 「D3」 — 주아 92% · 작은 UI 85%). 맨 마지막에 불러서 다른 화면 CSS 보다 이긴다.
+   🔴 본문·입력칸·작은 설명은 지금 글꼴(Pretendard) 그대로 — 긴 글은 둥근 글꼴이 읽기 힘들다.
+   주아는 굵기가 하나뿐이라 font-weight 를 400 으로 두고 가짜 굵게(font-synthesis)를 끈다 — 안 그러면 브라우저가 더 굵게 칠한다 */
+
+/* 제목·카드 제목·큰 숫자·한마디·버튼 — 92% */
+h1, h2, h3, .card-title,
+.btn,
+.jar-stats b, .week-sum b, .stats b, .jar-chip b,
+.say-bubble b, .say-bubble em,
+.estimate b {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+/* 작은 UI — 85% (진기: 「g·개·숟가락 같은 작은 애들은 85% 까지, 그래야 안 뭉개져」) */
+.seg button, .chips button, .tabs a, .pill-link,
+.quiet-row-btn, .dog-pick .btn, .food-management .btn, .food-management-actions .btn, .phone-screen .btn {
+  font-family: var(--font-display-sm);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+/* 제품 이름이 들어가는 버튼은 지금 글꼴 그대로 — 긴 제품명은 둥근 글꼴로 줄바꿈되면 읽기 힘들다 (자주 주는 것) */
+.frequent-food-list .btn {
+  font-family: var(--font);
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+/* 작은 회색 이름표 제목(14px 이하)은 지금 글꼴 그대로 — 주아로 바꾸면 너무 작고 흐려 보였다 (11/17 캡처) */
+.stat-card h2 {
+  font-family: var(--font);
+  font-weight: 700;
+}

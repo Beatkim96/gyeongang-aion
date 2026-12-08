@@ -1,14 +1,20 @@
 *, *::before, *::after { box-sizing: border-box; }
+/* 11/29 접근성 A6: 글자 크기는 전부 rem(16px = 1rem) — 브라우저 「글꼴 크기」 설정을 키우면 따라 커진다. 여백·칸 크기는 px 그대로 (확대(Ctrl +)는 원래 됐다) */
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; min-width: 320px; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 320px; background: var(--bg) var(--bg-pattern) 0 0 / 240px 240px; color: var(--ink); font: 1rem/1.6 var(--font); -webkit-font-smoothing: antialiased; }
 h1, h2, h3, p { margin: 0; }
-h1 { font-size: 26px; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
-h2 { font-size: 19px; line-height: 1.35; }
+h1 { font-size: 1.625rem; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 1.1875rem; line-height: 1.35; }
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .muted { color: var(--muted); }
-.small { font-size: 14px; }
+.small { font-size: 0.875rem; }
 .num { font-variant-numeric: tabular-nums; }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* 11/29 접근성 A11: ::before · ::after 애니메이션(읽는 중 막대 등)도 멈춘다 */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+/* 11/29 접근성 A1: 입력칸 안내 글자(placeholder) — 브라우저 기본 회색은 흰 칸 위 약 2.35:1 → --muted (6.83:1). 파이어폭스 기본 opacity 0.54 도 끈다 */
+::placeholder { color: var(--muted); opacity: 1; }
+/* 11/29 접근성 A9: 접힘 글자(「안고 재기」 · 「계산 근거 보기」 등)는 한 줄 21~22px 라 누르기 어렵다 → 위아래 여백으로 44px 가까이. 따로 여백을 준 곳(.qa 등)은 그 값이 이긴다 */
+summary { padding-block: 11px; }

@@ -7,3 +7,5 @@ export * from "./symptoms";
 export * from "./breeds";
 export * from "./humanFoods";
 export * from "./compare";
+export * from "./healthInfo";
+export * from "./booking";

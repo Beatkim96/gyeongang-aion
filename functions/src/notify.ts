@@ -11,9 +11,11 @@ export type PushText = { title: string; body: string; link: string };
 
 const TITLE = "견강하게";
 
-/** 기록 줄과 같은 양 표기 — 「3개 (15 g)」 또는 「80 g」 */
-export function amountText(amountG: number, pieces?: number | null): string {
-  return pieces != null ? `${num(pieces)}개 (${num(amountG)} g)` : `${num(amountG)} g`;
+/** 기록 줄과 같은 양 표기 — 「3개 (15 g)」 · 「2숟가락 (24 g)」 또는 「80 g」 */
+export function amountText(amountG: number, pieces?: number | null, scoops?: number | null): string {
+  if (pieces != null) return `${num(pieces)}개 (${num(amountG)} g)`;
+  if (scoops != null) return `${num(scoops)}숟가락 (${num(amountG)} g)`;
+  return `${num(amountG)} g`;
 }
 
 /** 소수는 한 자리까지만 (부동소수 꼬리 방지) */
@@ -34,12 +36,13 @@ export function recordPush(input: {
   kind: FoodKind | null; // 제품 문서가 없으면 null
   amountG: number;
   pieces?: number | null;
+  scoops?: number | null; // 2026-11-16 인터뷰 근거 기능 2
 }): PushText {
   const level = input.kind === "human" ? findToxic(input.productName)?.level : undefined;
   const mark = level === "toxic" ? "⚠ 독성 " : level === "caution" ? "⚠ 주의 " : "";
   return {
     title: TITLE,
-    body: `${mark}${input.dogName} · ${input.byName}님이 ${input.productName} ${amountText(input.amountG, input.pieces)} 줬어요`,
+    body: `${mark}${input.dogName} · ${input.byName}님이 ${input.productName} ${amountText(input.amountG, input.pieces, input.scoops)} 줬어요`,
     link: todayLink(input.dogId),
   };
 }
@@ -49,9 +52,14 @@ export function walkPush(input: { dogId: string; dogName: string; byName: string
   return { title: TITLE, body: `${input.dogName} · ${input.byName}님이 산책 ${num(input.minutes)}분`, link: todayLink(input.dogId) };
 }
 
-/** 이 기록으로 알림을 보낼지 — 자동 기록·처음부터 취소 표시된 기록은 안 보낸다 */
-export function shouldNotifyRecord(record: { auto?: unknown; cancelled?: unknown }): boolean {
-  return record.auto !== true && record.cancelled !== true;
+/** 이보다 오래된 기록은 알림을 안 보낸다 — 끊긴 동안 남긴 기록이 몇 시간 뒤 올라가면 「방금 줬다」로 읽힌다 (2026-11-29) */
+export const NOTIFY_MAX_AGE_MS = 30 * 60 * 1000;
+
+/** 이 기록으로 알림을 보낼지 — 자동 기록·처음부터 취소 표시된 기록·30분 넘게 지난 기록은 안 보낸다 */
+export function shouldNotifyRecord(record: { auto?: unknown; cancelled?: unknown; at?: unknown }, now = Date.now()): boolean {
+  if (record.auto === true || record.cancelled === true) return false;
+  const at = record.at as { toMillis?: () => number } | undefined;
+  return typeof at?.toMillis !== "function" || now - at.toMillis() <= NOTIFY_MAX_AGE_MS;
 }
 
 /** 받는 사람 — 그 개의 멤버에서 기록한 사람을 뺀 전원 (중복 없이) */
@@ -63,4 +71,28 @@ export function recipients(members: unknown, by: string): string[] {
 /** 이 오류면 그 토큰은 더 못 쓴다 → 토큰 문서를 지운다 (등록 안 됨 / 만료·잘못된 토큰) */
 export function isDeadTokenError(code: string | undefined): boolean {
   return code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token";
+}
+
+// ── 기록 잊었을 때 알림 (2026-11-16 인터뷰 근거 기능 3) ────────────────────────
+// 정한 시각에, 그 앞 REMINDER_WINDOW_H 시간 안에 그 강아지 기록이 하나도 없으면 한 번. 🔴 문구는 사실만 — 주라는 말이 아니라 기록이 없다는 것
+
+/** 「앞 몇 시간」— 2026-11-16 진기 결정 3시간 */
+export const REMINDER_WINDOW_H = 3;
+
+export function reminderPush(input: { dogId: string; dogName: string }): PushText {
+  return { title: TITLE, body: `${input.dogName} · 최근 ${REMINDER_WINDOW_H}시간 동안 남긴 기록이 없어요`, link: todayLink(input.dogId) };
+}
+
+/** 이 시각에 알림을 보낼지 — 기록(취소 안 한 것, 자동 기록 포함)이 하나라도 있으면 안 보낸다.
+ *  자동 급여가 바로 이 시각에 들어갈 예정이면(같은 정시에 autoFeedTick 이 돈다) 안 보낸다 — 순서에 따라 헛알림이 된다 */
+export function shouldRemind(input: {
+  members: unknown;
+  uid: string;
+  records: { cancelled?: unknown }[];
+  autoFeedHours: number[];
+  hour: number;
+}): boolean {
+  if (!Array.isArray(input.members) || !input.members.includes(input.uid)) return false; // 가족에서 빠진 사람
+  if (input.autoFeedHours.includes(input.hour)) return false;
+  return !input.records.some((r) => r.cancelled !== true);
 }

@@ -3,7 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import sym from "../lib/shared/symptoms.js";
 
-const { reviewedOnly, SYMPTOMS, EMERGENCY_SIGNS, HOSPITAL_SEARCH } = sym;
+const { reviewedOnly, SYMPTOMS, EMERGENCY_SIGNS, HOSPITAL_SEARCH, HOSPITAL_BOOKING_SEARCH } = sym;
+
+test("병원 예약 — 네이버 검색 주소, 검색어 「동물병원 네이버예약」 인코딩 (특정 병원 아님)", () => {
+  const u = new URL(HOSPITAL_BOOKING_SEARCH.url);
+  assert.equal(u.origin + u.pathname, "https://search.naver.com/search.naver");
+  assert.equal(u.searchParams.get("query"), "동물병원 네이버예약");
+  assert.equal([...u.searchParams.keys()].length, 1);
+});
 
 test("reviewedOnly — reviewed: true 만 남긴다", () => {
   assert.deepEqual(reviewedOnly([{ id: "a", reviewed: false }, { id: "b", reviewed: true }]).map((s) => s.id), ["b"]);

@@ -1,4 +1,4 @@
-// 견강하게 데이터 모델 — 찬보 개발 스펙 3절 그대로 (필드 이름까지 확정). 바꾸려면 둘이 합의 후.
+// 견강하게 데이터 모델 — 개발 스펙 3절에서 출발 (필드 이름의 기준은 이 파일). 바꾸면 규칙·시험도 같은 PR에서.
 // 화면(프론트)도 이 파일을 그대로 import 한다.
 
 /** Firestore Timestamp 를 프론트·서버 양쪽에서 쓰려고 최소 모양만 적음 */
@@ -17,7 +17,7 @@ export type User = {
 
 // users/{uid}/pushTokens/{token} — 가족 알림을 받을 기기. 문서 id 가 FCM 토큰. 본인만 읽고 쓰고 지운다 (규칙).
 // 「알림 끄기」는 그 기기 토큰 문서를 지운다. 서버(notifyFamily)는 「등록 안 됨/만료」 토큰을 지운다.
-// 2026-10-28 진기 결정, 찬보에게 알림 필요 (기능 3차 2)
+// 2026-10-28 진기 결정 (기능 3차 2)
 export type PushToken = {
   createdAt: TimestampLike; // 서버 시간만 (규칙: request.time)
   ua: string; // 어느 기기·브라우저인지 (300자 이하) — 진기가 콘솔에서 알아보기용
@@ -35,14 +35,20 @@ export type Dog = {
   walkMinPerDay: number; // 활동량은 단어가 아니라 산책 시간(분)으로
   breed?: string; // 2세 미만이면 필수
   /** 성별 (선택). 표시만 하고 권장 열량 계산에는 쓰지 않는다. 규칙: 있으면 두 값 중 하나.
-   *  2026-10-28 진기 결정, 찬보에게 알림 필요 (기능 3차 4) */
+   *  2026-10-28 진기 결정 (기능 3차 4) */
   sex?: DogSex;
   /** 다 크면 몇 kg — 예상 성체 체중 (선택, 0.5~100). 성장기(생후 12개월 미만에 입력)에만 쓰고, 있으면 하루 권장을 NRC 성장식으로 계산한다
    *  (shared/nutrition.ts growthKcal). 견종을 고르면 그 견종의 보통 성체 체중이 기본값. 규칙: 있으면 숫자 0.5~100, 만들 때·고칠 때.
-   *  2026-10-30 진기 결정, 찬보에게 알림 필요 (기능 4차 C) */
+   *  2026-10-30 진기 결정 (기능 4차 C) */
   expectedAdultKg?: number;
+  /** 병원에서 받은 하루 양 (선택). 있으면 홈·이번 주의 기준(분모)을 권장 열량 대신 이 양의 열량으로 쓴다 (shared/nutrition.ts vetPlanKcal).
+   *  열량 = amountG × 그 제품 kcalPerKg(없으면 kcalEstimated) / 1000 — 제품 열량을 모르면 권장 열량을 그대로 쓴다.
+   *  규칙: 있으면 foodId 문자열(1~100자) · amountG 0 초과 5000 이하. 2026-11-16 진기 결정(인터뷰 4/4 가 양을 병원에서 받음) */
+  vetPlan?: { foodId: string; amountG: number };
+  /** 예시 강아지 (2026-11-19 캡스톤 경진대회 — 처음 오는 분이 바로 써 보게). 계정마다 1마리, 「예시 강아지로 시작하기」로만 만든다. 계산·화면은 일반 강아지와 같다. */
+  sample?: boolean;
   members: string[]; // uid 목록 (가족 공유)
-  inviteCode: string; // 6자리
+  inviteCode?: string; // 6자리. 🔴 서버(resetInviteCode)만 쓴다 — 2026-11-29 L3 부터 새 개는 관리자가 「초대 코드 만들기」를 누를 때까지 없다
   /** 매일 주는 사료 설정 — 서버가 매시 정각에 보고 해당 끼니 기록을 자동으로 넣는다 (10/5 결정, autoFeed.ts) */
   dailyFeed?: {
     foodId: string;
@@ -66,15 +72,18 @@ export type FeedRecord = {
   cancelledBy?: string;
   cancelledAt?: TimestampLike;
   /** 「개」로 적은 기록의 개수 (0 초과 100 이하, 표시용). 열량 계산은 언제나 amountG = pieces × 제품 gramsPerPiece.
-   *  2026-10-27 진기 결정, 찬보에게 알림 필요 (기능 2차 D) */
+   *  2026-10-27 진기 결정 (기능 2차 D) */
   pieces?: number;
   /** 사람 음식 목록(shared/humanFoods.ts)에서 고른 품목 id (표시용, 문자열 60자 이하). 열량은 foodId 가 가리키는 foods 문서의 kcalPerKg 로 계산한다.
-   *  2026-10-30 진기 결정, 찬보에게 알림 필요 (기능 4차 D) */
+   *  2026-10-30 진기 결정 (기능 4차 D) */
   humanFoodId?: string;
+  /** 「숟가락」으로 적은 기록의 숟가락 수 (0 초과 100 이하, 표시용). 열량 계산은 언제나 amountG = scoops × dogs/{id}/scoops/{foodId}.grams.
+   *  2026-11-16 진기 결정(인터뷰: 숟가락으로 말하는 집) */
+  scoops?: number;
 };
 
 // dogs/{dogId}/weights/{id} — 체중 기록. 남기면 dogs/{id}.weightKg 도 같은 값으로 바꾼다 (권장 열량이 따라 바뀐다).
-// 고치기·지우기 없음 (규칙). 2026-10-27 진기 결정, 찬보에게 알림 필요 (기능 2차 C)
+// 2026-10-27 진기 결정 (기능 2차 C). 고치기(kg 만)·지우기는 남긴 본인만 (2026-11-25 규칙)
 export type WeightRecord = {
   kg: number; // 0 초과 120 미만 — dogs.weightKg 와 같은 범위
   at: TimestampLike; // 서버 시간만 (규칙: request.time)
@@ -82,7 +91,7 @@ export type WeightRecord = {
 };
 
 // dogs/{dogId}/walks/{id} — 산책 기록. 오늘·이번 주(7일) 화면에만 보인다. 🔴 권장 열량 계산에는 쓰지 않는다 (계산은 dogs.walkMinPerDay).
-// 고치기·지우기 없음 (규칙 — 체중 기록과 같은 모양). 2026-10-28 진기 결정, 찬보에게 알림 필요 (기능 3차 3)
+// 2026-10-28 진기 결정 (기능 3차 3). 고치기(minutes 만)·지우기는 남긴 본인만 (2026-11-25 규칙 — 체중 기록과 같은 모양)
 export type WalkRecord = {
   minutes: number; // 0 초과 600 이하
   at: TimestampLike; // 서버 시간만 (규칙: request.time)
@@ -99,6 +108,9 @@ export type Food = {
   kind: FoodKind;
   productName: string;
   nameKey: string; // 🔴 foodNameKey(productName) — 같은 제품 찾기용. 규칙이 productName 과 맞는지 검사한다 (2026-10-05)
+  /** 🔴 foodNameTokens(productName, brand) — 낱말 검색용 (「덴티」처럼 이름 중간 낱말로 찾기). 저장하는 곳마다 같이 넣는다.
+   *  예전 문서엔 없을 수 있다(그땐 nameKey 앞부분 검색으로만 잡힌다). 2026-11-25 진기 승인 */
+  nameTokens?: string[];
   brand?: string;
   target?: string;
   crudeProtein?: number; // %
@@ -109,14 +121,14 @@ export type Food = {
   kcalPerKg?: number | null; // 봉투에 표기된 값만. 없으면 null
   kcalEstimated?: number; // 미표기일 때 공식 추정값
   /** 1개 무게 (g, 0.1~500) — 간식을 「개」로 기록할 때 g 으로 바꾸는 값. 등록한 사람이 성분표 확인 폼에서 적는다 (AI 가 읽지 않는다).
-   *  2026-10-27 진기 결정, 찬보에게 알림 필요 (기능 2차 D) */
+   *  2026-10-27 진기 결정 (기능 2차 D) */
   gramsPerPiece?: number;
   toxic: boolean; // 🔴 AI가 아니라 고정 목록에서
   /** 등록한 사람 uid. 제조사 공식 표기를 옮겨 넣은 제품은 "official" (관리자 스크립트만 — 규칙상 사용자는 못 만들고 못 고친다) */
   createdBy: string | typeof OFFICIAL_CREATOR;
   createdAt: TimestampLike;
   // ── 공식 제품만 쓰는 칸 (createdBy == "official"). 관리자 스크립트(functions/scripts/seedOfficialFoods.mjs)만 쓴다 —
-  //    규칙의 validFood 키 목록에 없어서 사용자는 이 칸을 못 쓴다. 2026-10-28 진기 결정, 찬보에게 알림 필요 (기능 3차 5)
+  //    규칙의 validFood 키 목록에 없어서 사용자는 이 칸을 못 쓴다. 2026-10-28 진기 결정 (기능 3차 5)
   /** 성분을 옮겨 적은 제조사(또는 공식 수입사) 페이지 — https */
   sourceUrl?: string;
   /** 그 페이지를 확인한 날 "YYYY-MM-DD" (서울) */

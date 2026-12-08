@@ -13,9 +13,10 @@ export async function reset() {
   await api.dispose()
 }
 
-type Value = string | number | boolean | null
-const wrap = (v: Value) =>
+type Value = string | number | boolean | null | string[]
+const wrap = (v: Value): Record<string, unknown> =>
   v === null ? { nullValue: null }
+  : Array.isArray(v) ? { arrayValue: { values: v.map(x => ({ stringValue: x })) } } // nameTokens 같은 문자열 목록 (2026-11-25)
   : typeof v === 'boolean' ? { booleanValue: v }
   : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v })
   : { stringValue: v }
@@ -34,6 +35,7 @@ export async function seedFood(id: string, fields: Record<string, Value>) {
 /** Auth 에뮬레이터의 가짜 Google 로그인 창으로 로그인한다 */
 export async function login(page: Page, email: string, name: string) {
   await page.goto('/login')
+  await page.getByRole('checkbox', { name: '만 14세 이상이에요' }).check() // 체크해야 단추가 눌린다 (11/29)
   const [popup] = await Promise.all([
     page.waitForEvent('popup'),
     page.getByRole('button', { name: /Google/ }).click(),
@@ -65,4 +67,11 @@ export async function registerDog(page: Page, name: string) {
 export async function noSideScroll(page: Page) {
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(over, '가로 스크롤이 생겼다').toBeLessThanOrEqual(1)
+}
+
+/** 도움말을 열고 접힌 질문을 다 편다 (12/4 — 질문이 기본으로 접힌다. 답 안의 사진 · 링크를 보는 시험용) */
+export async function openHelp(page: Page): Promise<void> {
+  await page.goto('/help')
+  await page.getByRole('heading', { level: 1, name: '도움말' }).waitFor()
+  await page.evaluate(() => document.querySelectorAll<HTMLDetailsElement>('details.qa').forEach(d => { d.open = true }))
 }

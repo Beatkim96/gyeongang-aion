@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { dailyKcalDetail } from '../../functions/src/shared/nutrition'
-import { login, noSideScroll, registerDog, reset, seedFood } from './helpers'
+import { login, noSideScroll, openHelp, registerDog, reset, seedFood } from './helpers'
 
 const LONG = '아주 긴 이름의 샘플 사료 어덜트 스몰브리드 그레인프리 연어와 고구마 레시피 대용량 12kg 리뉴얼판' // 60자 안팎
 
@@ -15,7 +15,7 @@ test.beforeEach(async () => {
 })
 
 async function addProduct(page: Page, search: string, pick: string, grams: number) {
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.waitForURL(/records\/new/)
   await page.getByLabel(/제품 검색/).fill(search)
   await page.getByRole('button', { name: pick, exact: true }).click()
@@ -25,7 +25,7 @@ async function addProduct(page: Page, search: string, pick: string, grams: numbe
 }
 
 async function addHuman(page: Page, name: string, grams: number) {
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.waitForURL(/records\/new/)
   await page.getByRole('button', { name: '사람 음식' }).click()
   await page.getByLabel('음식 이름').fill(name)
@@ -38,7 +38,7 @@ test('처음 온 사람: 로그인 → 개 등록 → 빈 오늘 화면이 다�
   await registerDog(page, '보리')
   await expect(page.getByText('533').first()).toBeVisible() // 8kg · 중성화 · 성견 · 산책 60분
   await expect(page.getByText(/오늘 급여 기록이 없어요/)).toBeVisible()
-  await expect(page.getByRole('link', { name: '기록 추가' }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: '식사 기록하기' }).first()).toBeVisible()
   await noSideScroll(page)
 })
 
@@ -88,7 +88,9 @@ test('성분표: 사진 → 확인 폼 → 고치면 추정 다시 → 저장 �
       kcalPerKg: 650, kcalUnitNote: '약 65Kcal / 100g', readable: true, kcalEstimated: null, carbEstimated: 0.6, existing: [],
       meta: { model: 'mock', fallback: false, inputTokens: 0, outputTokens: 0, ms: 0, costKrw: 0 } } }) })
   })
-  await page.getByRole('link', { name: '성분표 촬영' }).first().click()
+  // 12/5: 성분표 촬영은 「음식」 안의 「음식 등록하기」로 간다 (홈 버튼 · 메뉴 칸은 뺐다)
+  await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '음식', exact: true }).click()
+  await page.getByRole('link', { name: '음식 등록하기' }).click()
   await page.locator('input[type=file]').setInputFiles({ name: 'label.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') })
   await expect(page.getByLabel('제품 이름')).toHaveValue('시저 캔 쇠고기')
   expect(sentMime).toBe('image/jpeg')
@@ -109,7 +111,7 @@ test('성분표: 사진 → 확인 폼 → 고치면 추정 다시 → 저장 �
 
 test('검색 결과 없음 → 성분표로 가는 길이 보이고, 긴 이름에도 화면이 안 밀린다', async ({ page }) => {
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByLabel(/제품 검색/).fill('없는제품이름')
   await expect(page.getByRole('link', { name: /성분표를 찍어서/ })).toHaveAttribute('href', /from=record/)
   await page.getByLabel(/제품 검색/).fill('아주 긴')
@@ -124,8 +126,20 @@ test('권장량을 크게 넘긴 날: 판정 없이 숫자만, 링은 넘치지 
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
   await addProduct(page, '샘플', '샘플 사료 어덜트', 2000)        // 2000g × 3503 = 7006 kcal
   const main = page.locator('main')
-  await expect(main).toContainText('권장량보다 6473 kcal 더')      // 7006 − 533
-  await expect(main).not.toContainText(/비만|과식|위험|조심/)
+  // 사료통 아래 세 번째 칸이 「권장보다 더 6473 kcal」 로 바뀐다 (7006 − 533). 색은 포인트 색 그대로 — 빨강 아님
+  const stats = page.getByRole('group', { name: '오늘 열량' })
+  await expect(stats).toContainText('권장보다 더')
+  await expect(stats).toContainText('6473 kcal')
+  await expect(stats).not.toContainText('남은 열량')
+  // 섭취율 숫자 색은 몇 % 든 포인트 색 하나, 강아지는 「통이 찼다」 그림까지만 (11/29 점검 H1 — 단계 색·누운 포즈 없음)
+  const chipNum = page.locator('.jar-chip b')
+  await expect(chipNum).toHaveText(/^\d{4}%$/)
+  const accent = await page.evaluate(() => { const el = document.createElement('span'); el.style.color = 'var(--accent)'; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c })
+  await expect(chipNum).toHaveCSS('color', accent)
+  await expect(page.locator('.jar-dog')).toHaveAttribute('data-band', 'full')
+  // 판정 문장 검사 — 12/5 홈 바로가기 줄(「위험 식품」 링크)이 「음식」으로 가서 이제 뺄 것이 없다
+  const sentences = await main.innerText()
+  expect(sentences).not.toMatch(/비만|과식|위험|조심/)
   await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '533')
   await noSideScroll(page)
 })
@@ -145,17 +159,28 @@ test('메뉴가 폰·PC 모두에서 화면 안에 보인다', async ({ page }) 
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
   const nav = page.getByRole('navigation', { name: '메뉴' })
   await expect(nav).toBeVisible()
-  const box = await nav.boundingBox()
+  // 등록 직후 오늘 화면이 한 번 다시 그려지며 메뉴가 잠깐 떨어졌다 붙는다 — 상자를 얻을 때까지 다시 잰다 (11/16 간헐 실패)
+  let box: Awaited<ReturnType<typeof nav.boundingBox>> = null
+  await expect(async () => { box = await nav.boundingBox(); expect(box, '메뉴 상자를 못 찾았다').not.toBeNull() }).toPass({ timeout: 5000 })
   const view = page.viewportSize()!
-  expect(box, '메뉴 상자를 못 찾았다').not.toBeNull()
   expect(box!.x).toBeGreaterThanOrEqual(0); expect(box!.y).toBeGreaterThanOrEqual(0)
   expect(box!.x + box!.width).toBeLessThanOrEqual(view.width + 1)
   expect(box!.y + box!.height).toBeLessThanOrEqual(view.height + 1)
-  for (const name of ['오늘', '기록', '성분표', '우리 강아지', '도움말']) await expect(nav.getByRole('link', { name })).toBeVisible()
+  // 2026-12-05: 큰 주제 3칸(오늘 · 음식 · 건강). 도움말·내 정보는 오른쪽 위 「바로가기」 nav (폰·PC 같음). 「성분표」「기록」 칸은 없다
+  for (const name of ['오늘', '음식', '건강']) await expect(nav.getByRole('link', { name, exact: true })).toBeVisible()
+  await expect(nav.getByRole('link', { name: '오늘', exact: true })).toHaveAttribute('aria-current', 'page')
+  const quick = page.getByRole('navigation', { name: '바로가기' })
+  for (const name of ['도움말', '내 정보']) await expect(quick.getByRole('link', { name })).toBeVisible()
+  await expect(nav.getByRole('link', { name: '도움말' })).toHaveCount(0)
+  await expect(nav.getByRole('link', { name: '성분표' })).toHaveCount(0)
+  await expect(nav.getByRole('link', { name: '기록', exact: true })).toHaveCount(0)
 })
 
 test('불편한 점 알려주기: 빈 글은 못 보내고, 보내면 고맙다는 말이 뜬다', async ({ page }) => {
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
+  // 2026-11-04 개편: 버튼은 「내 정보」(/me) 에 있다
+  await page.getByRole('navigation', { name: '바로가기' }).getByRole('link', { name: '내 정보' }).click()
+  await expect(page).toHaveURL(/\/me/)
   await page.getByRole('button', { name: '불편한 점 알려주기' }).click()
   await expect(page.getByRole('button', { name: '보내기' })).toBeDisabled()
   await page.getByLabel('어디서 막혔나요?').fill('   ')
@@ -169,12 +194,12 @@ test('방침 · 이용 안내 · 도움말은 로그인 없이 열리고, 로그
   await page.goto('/login')
   await page.getByRole('link', { name: '개인정보처리방침' }).click()
   await expect(page.getByRole('heading', { level: 1, name: '개인정보처리방침' })).toBeVisible()
-  await expect(page.getByText('사진은 저장하지 않아요.')).toBeVisible()
-  await expect(page.getByText(/Anthropic, 미국/)).toBeVisible()
+  await expect(page.getByText('성분표 사진은 저장하지 않습니다.').first()).toBeVisible() // 2절 · 8절 두 곳
+  await expect(page.getByText(/Anthropic\(미국\)/).first()).toBeVisible()
   await page.goto('/terms')
-  await expect(page.getByText('견강하게는 수의학적 진단이나 처방을 제공하지 않아요.')).toBeVisible()
-  await page.goto('/help')
-  await expect(page.getByRole('heading', { name: '성분표는 어떻게 찍나요?' })).toBeVisible()
+  await expect(page.getByText('견강하게는 수의학적 진단 · 처방을 하지 않습니다.')).toBeVisible()
+  await openHelp(page)
+  await expect(page.getByRole('heading', { name: '성분표는 어떻게?' })).toBeVisible()
   await noSideScroll(page)
 })
 
@@ -197,7 +222,7 @@ test('로그인한 사람이 첫 화면에 오면 오늘로 간다', async ({ pa
 test('로그인한 사람이 도움말에 가면 「오늘로 돌아가기」가 보이고 누르면 오늘로 간다', async ({ page }) => {
   await login(page, 't2@example.com', '테스터이'); await registerDog(page, '콩이')
   await expect(page).toHaveURL(/\/today\?dog=/)
-  await page.goto('/help')
+  await openHelp(page)
   // 로그인 확인이 끝난 뒤(= 「오늘로 돌아가기」가 보인 뒤)에 봐야 뜻이 있다 — 확인 중엔 둘 다 없다
   await expect(page.getByRole('link', { name: '오늘로 돌아가기' })).toBeVisible()
   await expect(page.getByRole('link', { name: '로그인' })).toHaveCount(0)
@@ -213,7 +238,7 @@ test('없는 주소는 안내 화면이 뜨고 처음으로 갈 수 있다', asy
   await noSideScroll(page)
 })
 
-test('밝게가 기본(기기가 어두운 모드여도) · 어둡게 보기는 고르면 새로고침 뒤에도 남는다', async ({ page }) => {
+test('밝게가 기본(기기가 어두운 모드여도) · 어둡게 보기는 고르면 새로고침 뒤에도 남는다 (11/16 저녁)', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' })
   await page.goto('/')
   const html = page.locator('html')
@@ -229,7 +254,7 @@ test('밝게가 기본(기기가 어두운 모드여도) · 어둡게 보기는 
 
 test('하루 급여량: 사료를 고르면 권장 kcal 와 g 이 한 줄에, 간식에는 그 줄이 없다', async ({ page }) => {
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByLabel(/제품 검색/).fill('급여')
   await page.getByRole('button', { name: '급여 사료 3500', exact: true }).click()
   const line = page.getByTestId('grams-line')
@@ -246,7 +271,7 @@ test('하루 급여량: 사료를 고르면 권장 kcal 와 g 이 한 줄에, �
 test('위험 식품 목록: 고정 목록이 그대로 보이고, 이름을 적으면 경고가 뜨고, 중독량 숫자는 없다', async ({ page }) => {
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
   // 사람 음식 탭의 링크로 들어간다
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByRole('button', { name: '사람 음식' }).click()
   await page.getByRole('link', { name: '위험 식품 목록 보기' }).click()
   await expect(page.getByRole('heading', { level: 1, name: '위험 식품 목록' })).toBeVisible()
@@ -297,7 +322,7 @@ test('음식 관리에서 직접 고른 것은 사람 음식이어도 앞에 오
   await frequent.getByRole('link', { name: '삶은 고구마 25 g', exact: true }).click()
   await expect(page.getByLabel('음식 이름')).toHaveValue('삶은 고구마')
   await expect(page.getByLabel(/준 양/)).toHaveValue('25')
-  await page.getByRole('link', { name: '음식 관리', exact: true }).click()
+  await page.getByRole('link', { name: '음식', exact: true }).click()
   await page.getByRole('button', { name: '삶은 고구마 숨기기', exact: true }).click()
   await page.getByRole('button', { name: '숨기기 확인', exact: true }).click()
   await expect(page.getByText('아직 등록한 음식이 없어요.')).toBeVisible()
@@ -343,7 +368,7 @@ test('음식 관리 6개부터 스크롤하고 사진 등록의 기존 제품을
   await expect(page.getByLabel('제품 이름')).toHaveValue('관리 사료 4')
   await expect(page.getByRole('heading', { name: '이미 등록된 제품이에요 — 이 값 쓸까요?' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: '관리 사료 4 숨기기', exact: true })).toHaveCount(0)
-  await page.getByRole('link', { name: '음식 관리', exact: true }).click()
+  await page.getByRole('link', { name: '음식', exact: true }).click()
   await expect(page.getByRole('list', { name: '등록한 음식 목록' }).getByRole('listitem')).toHaveCount(5)
 })
 
@@ -370,7 +395,7 @@ test('개 정보 고치기: 체중을 고치면 하루 권장이 새 값으로 �
   await page.locator('input[name=birthYm]').fill('2021-03')
   await page.locator('input[name=weightKg]').fill('16')
   await page.getByRole('button', { name: '저장' }).click()
-  await page.waitForURL(/\/dogs$/)
+  await page.waitForURL(/\/dogs\?dog=/)
   const expected = dailyKcalDetail({ birthYm: '2021-03', weightKg: 16, neutered: true, walkMinPerDay: 60 }).kcal
   expect(expected).not.toBe(533)
   await expect(page.locator('main')).toContainText(`${expected} kcal`)
@@ -381,7 +406,7 @@ test('개 정보 고치기: 체중을 고치면 하루 권장이 새 값으로 �
   await login(page2, 't2@example.com', '테스터이')
   await page2.goto(new URL(editUrl).pathname)
   await expect(page2.getByText('강아지를 찾을 수 없어요')).toBeVisible()
-  await expect(page2.getByRole('link', { name: '우리 강아지로 가기' })).toHaveAttribute('href', '/dogs')
+  await expect(page2.getByRole('link', { name: '건강으로 가기' })).toHaveAttribute('href', '/dogs')
   await other.close()
 })
 
@@ -396,7 +421,7 @@ test('새 화면(위험 식품 목록 · 개 정보 고치기)이 옆으로 안 
 
 test('도움말에서도 위험 식품 목록으로 갈 수 있다', async ({ page }) => {
   await login(page, 't1@example.com', '테스터일'); await registerDog(page, '보리')
-  await page.goto('/help')
+  await openHelp(page)
   await page.getByRole('link', { name: '위험 식품 목록 보기' }).click()
   await expect(page).toHaveURL(/\/foods\/toxic/)
 })
@@ -413,15 +438,21 @@ test('내가 숨긴 공용 제품도 다른 사용자의 검색에는 그대로 
     headers: { Authorization: 'Bearer owner' }, data: { fields: { hiddenFoodIds: { arrayValue: { values: [{ stringValue: 'shared-1' }] } } } },
   })
   expect(res.ok()).toBeTruthy()
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByLabel(/제품 검색/).fill('공용')
   await expect(page.getByText('검색 결과가 없어요.')).toBeVisible()
   await expect(page.getByRole('button', { name: '공용 사료', exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: '로그아웃' }).first().click()
+  // 로그아웃 버튼은 「내 정보」(/me) 에 있다 (2026-11-04 개편)
+  await page.getByRole('navigation', { name: '바로가기' }).getByRole('link', { name: '내 정보' }).click()
+  await page.getByRole('button', { name: '로그아웃' }).click()
+  // 로그아웃하면 /login 으로 가면서 「돌아갈 곳 = /me」가 남는다. 다음 사람은 홈에서 시작하게 /today 로 먼저 간다 (→ 다시 /login, 돌아갈 곳 = /today)
+  await page.waitForURL(/\/login/)
+  await page.goto('/today')
+  await page.waitForURL(/\/login/)
   // 로그아웃이 끝나 로그인 화면으로 넘어간 뒤에 다음 로그인을 시작한다 — 안 그러면 /login 이 아직 로그인된 상태라 바로 튕겨 팝업이 안 뜬다
   await expect(page).toHaveURL(/\/login/)
   await login(page, 'other@example.com', '다른사람'); await registerDog(page, '콩이')
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByLabel(/제품 검색/).fill('공용')
   await expect(page.getByRole('button', { name: '공용 사료', exact: true })).toBeVisible()
 })
@@ -429,21 +460,25 @@ test('내가 숨긴 공용 제품도 다른 사용자의 검색에는 그대로 
 test('2026-10-18 점검 — 강아지 2마리: 메뉴를 돌아다녀도 고른 강아지가 유지된다', async ({ page }) => {
   await login(page, 'two@example.com', '둘키움'); await registerDog(page, '보리')
   await page.goto('/dogs/new'); await registerDog(page, '콩이')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('콩이')
+  // 2026-11-04 개편: 홈 h1 은 사람 인사라, 고른 강아지는 그 아래 「{이름}의 오늘」 줄로 본다
+  await expect(page.getByText(/콩이의 오늘/)).toBeVisible()
   const nav = page.getByRole('navigation', { name: '메뉴' })
-  await nav.getByRole('link', { name: '우리 강아지' }).click()
-  await nav.getByRole('link', { name: '오늘' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('콩이')
-  await nav.getByRole('link', { name: '도움말' }).click()
+  await nav.getByRole('link', { name: '음식', exact: true }).click()
+  await nav.getByRole('link', { name: '오늘', exact: true }).click()
+  await expect(page.getByText(/콩이의 오늘/)).toBeVisible()
+  // 강아지 카드의 › → 강아지 정보 (고른 강아지를 들고 간다)
+  await page.getByRole('link', { name: '강아지 정보' }).click()
+  await expect(page).toHaveURL(/\/dogs\?dog=/)
+  await page.getByRole('navigation', { name: '바로가기' }).getByRole('link', { name: '도움말' }).click()
   await page.getByRole('link', { name: '오늘로 돌아가기' }).click()
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('콩이')
-  await nav.getByRole('link', { name: '기록' }).click()
+  await expect(page.getByText(/콩이의 오늘/)).toBeVisible()
+  await page.getByRole('link', { name: '식사 기록하기' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('콩이')
 })
 
 test('2026-10-18 점검 — 기록의 제품 문서가 없어도 그 줄만 「알 수 없는 제품」이고 나머지 합계는 그대로', async ({ page, request }) => {
   await login(page, 'gone@example.com', '없는제품'); await registerDog(page, '보리')
-  await page.getByRole('link', { name: '기록 추가' }).first().click()
+  await page.getByRole('link', { name: '식사 기록하기' }).first().click()
   await page.getByLabel(/제품 검색/).fill('급여')
   await page.getByRole('button', { name: '급여 사료 3500', exact: true }).click()
   await page.getByLabel(/준 양/).fill('100')
@@ -456,19 +491,19 @@ test('2026-10-18 점검 — 기록의 제품 문서가 없어도 그 줄만 「�
   })
   expect(res.ok()).toBeTruthy()
   await expect(page.locator('main')).toContainText('알 수 없는 제품')
-  await expect(page.locator('main')).toContainText('권장 533 kcal 중 350 kcal')
+  await expect(page.getByRole('progressbar')).toHaveAttribute('aria-valuetext', '350 / 533 kcal')
   await expect(page.locator('main')).toContainText('열량을 모르는 기록 1개')
 })
 
 test('도움말 — 참고 사진이 실제로 불러와지고, 폰에서 옆으로 안 밀린다', async ({ page }) => {
-  await page.goto('/help')
+  await openHelp(page)
   const imgs = page.locator('.help-fig img')
-  await expect(imgs).toHaveCount(15) // 문답 11개에 15장 (음식 관리 사진은 두 문답이 같이 씀)
+  await expect(imgs).toHaveCount(14) // 문답 11개에 14장 (음식 관리 사진은 두 문답이 같이 씀) — 2026-11-05 개편 화면으로 다시 찍음
   for (const img of await imgs.all()) {
     await img.scrollIntoViewIfNeeded()
     await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
   }
-  await expect(page.getByRole('heading', { name: '「자주 주는 것」은 뭔가요?' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '「자주 주는 것」은?' })).toBeVisible() // 질문은 짧게 (11/5 멘토링 피드백)
   await noSideScroll(page)
 })
 
@@ -490,7 +525,7 @@ test('2026-10-20 — 틀린 성분표 숫자로 저장한 제품을 고치면, �
   await page.locator('button[type=submit]').click(); await page.waitForURL(/\/today/)
   await expect(page.locator('main')).toContainText('530 kcal')
   // 음식 관리 → 수치 고치기: 처음부터 다시 찍으면 폼이 새로 채워지고, 고친 숫자로 저장
-  await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '음식 관리' }).click()
+  await page.getByRole('navigation', { name: '메뉴' }).getByRole('link', { name: '음식', exact: true }).click()
   await page.getByRole('link', { name: '고칠 사료 수치 고치기' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('제품 수치 고치기')
   await expect(page.getByLabel('열량 (kcal/kg)')).toHaveValue('5300')
@@ -516,13 +551,15 @@ test('2026-10-20 — 남이 등록한 공용 제품은 고칠 수 없다고 알�
   await expect(page.getByRole('button', { name: '고친 숫자 저장' })).toHaveCount(0)
 })
 
-test('2026-10-20 — 직접 남긴 기록은 「잘못 기록했어요」로 취소하고 되돌릴 수 있다 (지우지는 않는다)', async ({ page }) => {
+test('2026-11-19 — 직접 남긴 기록은 「잘못 기록했어요」로 아예 지운다 (목록에서도 사라짐)', async ({ page }) => {
   await login(page, 'undo@example.com', '취소하는사람'); await registerDog(page, '보리')
   await addProduct(page, '급여', '급여 사료 3500', 100)
-  await expect(page.locator('main')).toContainText('권장 533 kcal 중 350 kcal')
+  // 사료통(progressbar)의 값 글자 = 「먹은 / 권장 kcal」 (2026-11-04 개편 — 예전 h2 「권장 533 kcal 중 350 kcal」 자리)
+  const jar = page.getByRole('progressbar')
+  await expect(jar).toHaveAttribute('aria-valuetext', '350 / 533 kcal')
+  page.once('dialog', d => d.accept())
   await page.getByRole('button', { name: '급여 사료 3500 잘못 기록했어요' }).click()
-  await expect(page.locator('main')).toContainText('권장 533 kcal 중 0 kcal')
-  await expect(page.locator('.feed')).toContainText('취소함')        // 목록에는 남는다
-  await page.getByRole('button', { name: '급여 사료 3500 취소 되돌리기' }).click()
-  await expect(page.locator('main')).toContainText('권장 533 kcal 중 350 kcal')
+  await expect(jar).toHaveAttribute('aria-valuetext', '0 / 533 kcal')
+  await expect(page.getByText('급여 사료 3500', { exact: true })).toHaveCount(0)  // 목록에서도 사라진다
+  await expect(page.locator('main')).toContainText('오늘 급여 기록이 없어요')
 })

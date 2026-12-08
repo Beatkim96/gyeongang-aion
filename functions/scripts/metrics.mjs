@@ -15,7 +15,7 @@ const snap = await getFirestore().collectionGroup("records").get();
 const events = [];
 for (const doc of snap.docs) {
   const r = doc.data();
-  if (r.auto === true || r.cancelled === true || !r.at?.toDate || exclude.has(r.by)) continue;
+  if (r.auto === true || r.cancelled === true || !r.at?.toDate || r.by === "deleted-user" || exclude.has(r.by)) continue; // 탈퇴한 사람들은 한 사람으로 합쳐져 있어 뺀다
   events.push({ uid: r.by, at: r.at.toDate() });
 }
 const people = new Set(events.map((e) => e.uid)).size;

@@ -1,0 +1,471 @@
+/* 2026-11-04 개편 — 기록·성분표·음식 관리·찾기·비교·이번 주·체중·정보 고치기·등록·도움말·로그인 화면 전용. 공용 부품은 ui.css, 값은 tokens.css */
+
+/* ── 공통 ── */
+/* h1 바로 아래 한 줄 설명. 두세 문단짜리 안내는 .more 로 접는다 */
+.lead { margin-top: -6px; }
+.more { display: block; }
+.more summary { cursor: pointer; width: fit-content; font-size: 0.875rem; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.more[open] { display: grid; gap: 6px; }
+.more[open] summary { margin-bottom: 2px; }
+.more p { font-size: 0.875rem; color: var(--muted); }
+/* 인라인 아이콘 — 글자 옆 20px */
+.ico { width: 20px; height: 20px; flex: none; }
+/* 목록 행 — 음식 관리 · 조건으로 찾기 · 숫자로 비교 공통 (2026-11-05 「유하게」). 표 같은 줄 대신 둥근 카드 행:
+   [아이콘 44] [이름 / 종류 칩 + 숫자] [버튼들]. 올리면 흰 바탕 + 그림자로 살짝 떠오른다 (그 이상 연출 없음) */
+.food-management { margin: 0; display: grid; grid-auto-rows: max-content; align-content: start; gap: 8px; }
+/* 6개부터 스크롤. 🔴 11/5 사고: li 에 min-height:0 을 주니 스크롤 상자 안에서 grid 행이 내용보다 작아져 행끼리 겹쳤다(진기 「UI 다 겹친다」) → 행은 max-content, 상자는 360px */
+.food-management-scroll { max-height: 360px; }
+.food-management li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 12px 14px; border-radius: 20px; border-bottom: 0; min-height: auto; background: var(--bg); transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.food-management li + li { margin-top: 0; }
+.food-management li:hover { background: var(--surface); box-shadow: var(--shadow); }
+.food-row-main { display: grid; gap: 3px; min-width: 0; }
+.food-row-main b { line-height: 1.35; }
+.food-row-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+/* 종류 칩 — 색은 아이콘 바탕과 같은 짝 (홈 「오늘 준 것」과 같음: 사료 연파랑 · 간식 연보라 · 사람 음식 노랑). 글자가 같이 있어 색만으로 가르지 않는다 */
+.kind-chip { display: inline-flex; align-items: center; min-height: 22px; padding: 0 9px; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.kind-chip-feed { background: var(--accent-soft); color: var(--accent); }
+.kind-chip-treat { background: var(--blush); color: var(--toxic); }
+.kind-chip-human { background: var(--butter); color: var(--caution); }
+/* 버튼 — 목록 안에서는 38px · 14px. 역할별: .btn-quiet 조용한 보조(수치 고치기) · .btn-fav 토글 알약(자주 주는 것) · .btn-ghost 글자만(숨기기) */
+.food-row-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; flex: none; }
+.food-management .btn, .food-management-actions .btn { min-height: 38px; padding: 0 14px; font-size: 0.875rem; }
+.food-management .btn-quiet { color: var(--muted); }
+.food-management .btn-fav { gap: 6px; }
+.food-management .btn-fav .fav-ico { width: 16px; height: 16px; flex: none; }
+.food-management .btn-fav[aria-pressed=true] { background: var(--accent-soft); color: var(--accent); box-shadow: none; }
+.food-management .btn-fav[aria-pressed=true] .fav-ico { fill: currentColor; }
+.food-management .btn-fav[aria-pressed=true]:not(:disabled):hover { box-shadow: var(--shadow-hover); color: var(--accent); }
+.food-management .btn-ghost { background: transparent; box-shadow: none; color: var(--muted); padding: 0 10px; }
+.food-management .btn-ghost:not(:disabled):hover { background: var(--bg); color: var(--ink); box-shadow: none; }
+/* 숨긴 음식 — 흐리게 */
+.food-row-hidden .food-ico, .food-row-hidden .kind-chip { opacity: 0.55; }
+.food-row-hidden b { color: var(--muted); } /* 11/29 A10: 숨긴 음식 이름 opacity 3.96:1 → --muted 6.83:1 */
+@media (max-width: 599px) {
+  .food-management li { grid-template-columns: 44px minmax(0, 1fr); align-items: start; row-gap: 8px; }
+  .food-management li .food-ico { margin-top: 2px; }
+  .food-management-actions, .food-row-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .food-management-actions .btn { font-size: 0.875rem; padding: 0 12px; min-height: 36px; }
+  /* 폰은 행이 세 줄이라 360px 이면 두 개 반만 보인다 → 화면 높이 기준 */
+  .food-management-scroll { max-height: 70svh; }
+}
+
+/* 음식 아이콘 (components/FoodIcon.tsx) — 둥근 바탕 위 그림 한 장. 그림이 아직 없으면 종류별 단색 SVG.
+   크기는 쓰는 곳이 width/height 로 준다(44 목록 · 36 고르기 · 26 칩) */
+.food-ico { flex: none; display: grid; place-items: center; border-radius: 32%; padding: 4px; background: var(--accent-soft); color: var(--accent); object-fit: contain; user-select: none; }
+.food-ico-treat { background: var(--blush); color: var(--toxic); }
+.food-ico-human { background: var(--butter); color: var(--caution); }
+.food-ico-fallback svg { width: 58%; height: 58%; }
+
+/* ── 기록 (/records/new) ── */
+.rec .seg button { min-height: 52px; font-size: 1rem; }
+/* 검색칸 — 돋보기 아이콘 + 56px */
+.search-wrap { position: relative; display: block; }
+.search-wrap .ico { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+/* 🔴 :not() 두 개를 붙여 ui.css 의 「.field input:not([type=checkbox]):not([type=file])」(padding 0 16px)보다 세게 — 안 그러면 padding-left 가 16px 로 밀려
+   글자가 왼쪽 돋보기 아이콘 밑으로 들어가 겹친다 (11/6 진기 3번째 보고 「글자 겹침」 — 글꼴·IME 가 아니라 이거였다. e2e/ime-probe.spec.ts 로 재현) */
+.field .search-wrap input:not([type=checkbox]):not([type=file]) { min-height: 56px; padding-left: 48px; font-size: 1rem; }
+.search-wrap:focus-within .ico { color: var(--accent); }
+/* 결과 — 카드형. [아이콘 36] 이름 bold · 열량 muted · 고른 것은 연파랑 바탕 + 왼쪽 두꺼운 선 */
+.rec .pick button, .pick-cards button { border-radius: 18px; padding: 12px 16px 12px 14px; box-shadow: inset 4px 0 0 transparent; transition: box-shadow var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.pick button > .break { flex: 1 1 auto; min-width: 0; }
+.pick button .food-ico { padding: 3px; }
+.rec .pick button:hover { background: var(--bg); }
+.rec .pick button[aria-pressed=true] { background: var(--accent-soft); border-color: var(--accent); box-shadow: inset 4px 0 0 var(--accent); }
+.rec .pick button .break { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rec .pick .food-search-results button { height: 64px; }
+.rec .chips { gap: 10px; }
+.rec .chips button { min-height: 42px; padding: 0 16px; }
+/* 고른 제품 한 줄 */
+.picked { display: grid; gap: 4px; padding: 12px 16px; border-radius: var(--radius-input); background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+/* 양 입력 — 큰 숫자 + 단위 토글 */
+.amount-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.amount-row .seg { min-width: 124px; margin-top: 32px; } /* 라벨 한 줄(약 26px) + 간격만큼 내려서 입력칸과 나란히 */
+.amount-row .seg button { min-height: 56px; }
+/* 11/17 「숟가락」(3글자)이 들어오면서: 칸을 똑같이 나누면 g 는 큰 원, 숟가락은 좁은 원에 끼었다 → 글자 길이만큼 + 최소 52px.
+   포커스 테두리는 안쪽으로 — 바깥(offset 2px)에 그리면 둥근 버튼이 알약 밖으로 튀어나와 원이 하나 더 있는 것처럼 보였다 */
+.amount-row .seg { grid-auto-columns: auto; gap: 6px; }
+.amount-row .seg button { min-width: 60px; padding: 0 20px; white-space: nowrap; }
+/* 버튼이 셋(g·개·숟가락)이면 폰에선 입력칸이 너무 좁아진다 → 입력칸 아래 한 줄로 */
+@media (max-width: 560px) {
+  .amount-row:has(.seg button:nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+  .amount-row:has(.seg button:nth-child(3)) .seg { margin-top: 0; justify-self: start; }
+}
+.seg button:focus-visible { outline-offset: -3px; }
+/* 11/29 접근성 A2: 눌린 단추(파란 면) 안쪽 링이 같은 파랑이라 1:1 → 흰 링(5.17:1) */
+.seg button[aria-pressed=true]:focus-visible { outline-color: var(--accent-ink); }
+.field.amount input, .amount .field input { min-height: 64px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+.rec .estimate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; padding: 14px 18px; }
+.rec .estimate b { font-size: 1.375rem; }
+
+/* ── 성분표 (/foods/scan) ── */
+.scan .drop { gap: 14px; padding: 34px 20px 28px; border-style: solid; border-color: transparent; background: radial-gradient(90% 80% at 50% 0%, var(--sky) 0 40%, transparent 100%), var(--accent-soft); box-shadow: var(--shadow); transition: box-shadow var(--dur) var(--ease-out), transform var(--dur-fast) var(--ease-out); }
+.scan .drop:hover { box-shadow: var(--shadow-hover); }
+.scan .drop:active { transform: scale(0.995); }
+.scan .drop .art { width: 230px; }
+.scan .drop > span:first-of-type { font-size: 1.0625rem; }
+.scan .drop-cta { min-height: 56px; padding: 0 34px; gap: 8px; font-size: 1.125rem; background: var(--accent-grad); background-color: var(--accent-fill); box-shadow: var(--shadow-btn); }
+.scan .tips { gap: 10px; }
+.scan .tips li { align-items: center; }
+.scan .tips li::before { width: 28px; height: 28px; font-size: 0.875rem; }
+.scan .tips b { font-size: 0.9375rem; }
+/* 성분 5칸 — 2열 격자 카드 */
+.nutri-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nutri-grid .field { padding: 12px 12px 10px; border-radius: 18px; background: var(--bg); font-size: 0.875rem; color: var(--muted); }
+.nutri-grid .field input { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; min-height: 52px; }
+.kcal-sum { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; }
+.kcal-sum b { font-size: 1.5rem; }
+@media (max-width: 899px) {
+  .scan .drop { padding: 22px 16px 20px; gap: 10px; }
+  .scan .drop .art { width: 150px; }
+}
+
+/* ── 음식 관리 / 조건으로 찾기 / 숫자로 비교 (2026-11-05 「유하게」) ── */
+/* 위 탭 — 연파랑 바탕 안의 알약 두 개 + 작은 아이콘. 현재 화면은 흰 알약 + 그림자 (ui.css .tabs 를 여기서 덮는다) */
+.foods-tabs { padding: 5px; gap: 4px; background: var(--accent-soft); box-shadow: none; }
+.foods-tabs a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 12px; color: var(--accent); font-size: 0.9375rem; transition: background-color var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-out); }
+.foods-tabs a svg { width: 18px; height: 18px; flex: none; }
+.foods-tabs a:hover { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.foods-tabs a[aria-current=page] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+/* 인사 카드 — 비숑(dog_bowl) + 한 줄 + 접기 + 「음식 등록하기」. 폰: 비숑 왼쪽 64px · PC: 오른쪽 아래 128px */
+.foods-hello { position: relative; overflow: hidden; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px 14px; align-items: center; padding: 18px 18px 16px; background: linear-gradient(135deg, var(--accent-soft) 0%, var(--surface) 72%); }
+.foods-hello-dog { width: 64px; height: auto; align-self: end; filter: drop-shadow(0 6px 8px rgb(var(--shadow-ink-rgb) / 0.1)); }
+.foods-hello-text { display: grid; gap: 4px; min-width: 0; }
+.foods-hello-text b { font-size: 1.0625rem; line-height: 1.35; }
+.foods-hello .more { margin-top: 2px; }
+.foods-hello .more summary { font-size: 0.8125rem; }
+.foods-hello > .btn { grid-column: 1 / -1; min-height: 48px; }
+@media (min-width: 900px) {
+  .foods-hello { grid-template-columns: minmax(0, 1fr) 128px; padding: 22px 26px 20px; gap: 14px 18px; }
+  .foods-hello-dog { grid-column: 2; grid-row: 1 / span 2; width: 128px; justify-self: end; margin-bottom: -22px; }
+  .foods-hello-text { grid-column: 1; grid-row: 1; }
+  .foods-hello > .btn { grid-column: 1; grid-row: 2; justify-self: start; min-width: 180px; }
+}
+/* 숨기기 확인 카드 — 연보라 카드 위 흰 알약 (보라 외곽선 대신) */
+.foods-confirm { gap: 10px; }
+.foods-confirm .row > .btn { flex: 0 1 auto; min-width: 140px; }
+.foods-confirm .btn-danger { box-shadow: var(--shadow); }
+.foods-confirm .btn-secondary { background: transparent; box-shadow: none; color: var(--ink); }
+/* 검색 — 알약 입력, 목록 카드 밖. 돋보기는 안쪽 왼쪽 */
+.foods-search { position: relative; display: block; }
+.foods-search .ico { position: absolute; left: 18px; top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.foods-search input { width: 100%; min-height: 52px; padding: 0 18px 0 50px; border: 1px solid transparent; border-radius: var(--radius-pill); background: var(--surface); box-shadow: var(--shadow); font-size: 1rem; font-weight: 500; transition: border-color var(--dur-fast) var(--ease-out); }
+.foods-search input::placeholder { color: var(--muted); }
+.foods-search input:focus { outline: none; border-color: var(--accent); }
+.foods-search:focus-within .ico { color: var(--accent); }
+/* 목록 카드 — 행이 카드 안 카드라 안쪽 여백을 조금 줄인다 */
+.foods-card { padding: 14px; }
+.foods-card .empty { padding: 20px 12px 24px; }
+.foods-empty-art { order: -1; width: 150px; }
+/* 비교 순위 — 동그라미 숫자 + 아이콘. 색은 하나 (순위를 색으로 좋다/나쁘다 말하지 않는다) */
+.compare-list li { counter-increment: rank; grid-template-columns: 32px 44px minmax(0, 1fr) auto; }
+.compare-list li::before { content: counter(rank); display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
+@media (max-width: 599px) {
+  .compare-list li { grid-template-columns: 32px 44px minmax(0, 1fr); }
+  .compare-list li::before { margin-top: 6px; }
+  .compare-list li .food-management-actions { grid-column: 3 / -1; } /* 11/25: 2열(그림 칸)에 끼어 버튼이 동그랗게 좁아졌다 → 글 칸 아래로 */
+  .compare-list li .food-management-actions .btn { min-width: 120px; }
+}
+/* 자주 주는 것 칩(홈) — 26px 아이콘 */
+.frequent-food-list > .btn { gap: 8px; padding-left: 10px; }
+.frequent-food-list .food-ico { padding: 2px; border-radius: 8px; }
+
+/* ── 이번 주 / 체중 — 제목 작게 · 숫자 크게 · 범례 한 줄 ── */
+.stat-card h2 { font-size: 0.875rem; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+.week-num { font-size: 0.8125rem; color: var(--muted); }
+.week-num b { font-size: 1.125rem; color: var(--ink); }
+.stat-card .feed li b { font-size: 1.25rem; }
+.stat-card .feed li { padding: 10px 0; }
+.weight-big { font-size: 1.375rem; }
+
+/* ── 정보 고치기 / 등록 / DogForm / DailyFeedForm ── */
+.dog-form .field, .daily-form .field { font-size: 0.9375rem; }
+.dog-form .check, .daily-form .check { font-size: 0.9375rem; }
+.daily-form h2 { font-size: 1.0625rem; }
+
+/* ── 도움말 — 문답 아코디언 (사진·링크가 자동 시험에서 보여야 해서 기본은 펼침) ── */
+.qa { padding: 2px 0 6px; border-bottom: 1px solid var(--line); }
+.qa summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; cursor: pointer; list-style: none; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa summary::after { content: ""; flex: none; width: 10px; height: 10px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: 45deg; margin-right: 6px; transition: rotate var(--dur-fast) var(--ease-out); }
+.qa[open] summary::after { rotate: -135deg; }
+.qa summary h2, .qa summary h3 { font-size: 1.0625rem; margin: 0; }
+.qa summary:hover h2, .qa summary:hover h3 { color: var(--accent); }
+.qa-body { display: grid; gap: 8px; padding: 0 0 14px; }
+.qa-body p { font-size: 0.9375rem; }
+
+/* ── 로그인 — 비숑 크게 · 문장 두 줄 · 구글 버튼 ── */
+.login { grid-template-rows: 250px 1fr; }
+.login-art { gap: 14px; padding-bottom: 16px; }
+.login-art img { max-height: 220px; }
+.login-art img.login-bowl { max-height: 86px; }
+.login-panel { gap: 16px; }
+.login h1 { font-size: 2rem; line-height: 1.25; }
+.login .btn-block { min-height: 54px; font-size: 1rem; }
+.login .assure { gap: 10px; }
+@media (min-width: 900px) {
+  .login { grid-template-rows: none; }
+  .login-art { padding: 0 24px; }
+  .login-art img { max-height: 380px; }
+  .login-art img.login-bowl { max-height: 140px; margin-bottom: 22%; }
+}
+
+/* 11/16 디자인 리뷰 — 비교 줄: 고른 기준 숫자를 맨 앞에 크게, 나머지는 작은 칸으로 끊어서 */
+.compare-key { margin: 2px 0 0; font-size: 0.875rem; }
+.compare-key b { font-size: 1.125rem; font-weight: 800; color: var(--ink); margin-left: 4px; }
+.compare-rest { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; color: var(--muted); }
+.compare-list .link { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* 11/16 개편 — 촬영 요령을 버튼 위에 / 작은 링크도 손가락 크기(44px) */
+.scan-quick-tips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.scan-quick-tips span { padding: 4px 10px; border-radius: var(--radius-pill); background: var(--butter); color: var(--ink); font-size: 0.875rem; font-weight: 700; }
+.link-tap { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+/* 증상 정보 — 폰에서 병원 찾기 버튼 글자가 두 줄로 갈리지 않게 세로로 쌓는다 */
+@media (max-width: 599px) { .hospital-btns { flex-direction: column; align-items: stretch; } .hospital-btns .btn { min-height: 48px; font-size: 1rem; } }
+/* 기록 추가 (11/16) — 고른 제품 칸은 보여줄 게 없으면 숨김 · 결과 없음은 버튼으로 · 촬영 안내 카드는 넓은 화면에서만 (폰은 검색칸 아래 한 줄) */
+.picked:empty { display: none; }
+.no-result { display: grid; gap: 8px; justify-items: start; }
+.no-result p { margin: 0; }
+.rec-scan-hint { margin: -4px 0 0; }
+@media (max-width: 1099px) { .rec .side-art { display: none; } }
+@media (min-width: 1100px) { .rec-scan-hint { display: none; } }
+/* 음식 관리 (11/16) — 폰: 줄 오른쪽에 44px 아이콘 버튼 셋, 한 줄. 넓은 화면은 글자 같이 */
+.food-management-actions .btn { gap: 6px; }
+.food-management-actions .btn .fav-ico { width: 18px; height: 18px; flex: none; }
+@media (max-width: 599px) {
+  .foods-list .food-management-actions .btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .foods-list .food-management-actions .btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; }
+  .foods-list li:has(.btn-label) { grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; }
+  .foods-list li:has(.btn-label) .food-management-actions { grid-column: auto; gap: 4px; flex-wrap: nowrap; }
+}
+/* 위험 식품 목록 (11/16) — 한 카드 안 목록 */
+.toxic-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.toxic-item { display: grid; gap: 6px; padding: 14px 0; border-top: 1px solid var(--line); }
+.toxic-item:first-child { border-top: 0; padding-top: 4px; }
+.toxic-item h2 { font-size: 1.0625rem; margin: 0; }
+.toxic-item > p { margin: 0; }
+.toxic-head { gap: 8px; align-items: center; }
+.toxic-item .more summary { min-height: 44px; display: inline-flex; align-items: center; }
+/* 내 정보 · 가족 (11/16) — 보내기 / 받기 두 칸 */
+.me-sub { margin: 4px 0 0; font-size: 1rem; }
+.me-join { margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+/* 도움말 (11/16) — 목차 · 예시 사진이 밝게 보기 화면이라는 표시 */
+.help-toc { padding: 14px 18px; border-radius: var(--radius-input); background: var(--surface); box-shadow: var(--shadow); }
+.help-toc ol { margin: 0; padding-left: 22px; display: grid; gap: 2px; }
+.help-toc a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.qa { scroll-margin-top: 80px; }
+/* 11/25 도움말 묶음 — 목차를 묶음별로, 본문은 묶음 제목 아래 질문들 */
+.help-toc { display: grid; gap: 10px; }
+@media (min-width: 640px) { .help-toc { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } }
+.help-toc-title { margin: 0 0 2px; font-family: var(--font-display); font-weight: 400; font-synthesis: none; font-size: 0.9375rem; color: var(--muted); }
+.help-group { display: grid; gap: 0; }
+.help-group-title { margin: 18px 0 4px; padding-bottom: 6px; border-bottom: 2px solid var(--accent-soft); font-size: 1.25rem; scroll-margin-top: 80px; }
+.help-fig-tag { display: inline-block; margin-left: 4px; padding: 1px 8px; border-radius: var(--radius-pill); background: var(--bg); color: var(--muted); font-size: 0.75rem; font-weight: 700; }
+:root:not([data-theme="dark"]) .help-fig-tag { display: none; }
+@media (max-width: 599px) { .foods-list.food-management-scroll { max-height: 340px; } } /* 줄이 한 줄로 짧아져서 6개부터 스크롤이 생기게 */
+/* 11/16 검수 반영 */
+/* 기록 추가: 검색 결과 줄 높이 고정(64px)이라 긴 이름이 테두리 밖으로 잘렸다 → 높이는 내용대로, 이름은 두 줄까지 */
+.food-search-results { grid-auto-rows: auto; }
+.rec .pick .food-search-results button, .food-search-results button { height: auto; min-height: 64px; }
+.rec .pick .food-search-results button .break { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* 음식 관리(폰): 이름 폭 확보 — 아이콘 버튼 줄은 이름 아래 오른쪽으로 */
+@media (max-width: 599px) {
+  .foods-list li:has(.btn-label) { grid-template-columns: 44px minmax(0, 1fr); align-items: start; }
+  .foods-list li:has(.btn-label) .food-management-actions { grid-column: 2 / -1; justify-content: flex-end; }
+  /* 조건으로 찾기 · 비교: 「기록하기」 한 줄 */
+  .food-management-actions .btn { white-space: nowrap; }
+  /* 증상 정보: 병원 버튼 높이는 48px 고정 */
+  .hospital-btns .btn { min-height: 48px; height: 48px; flex: none; }
+}
+/* 홈 「오늘 준 것」: 이름·보조 정보 폭 — 오른쪽 열을 좁게 */
+.feed-side { max-width: 42%; }
+.feed-main .muted { overflow-wrap: anywhere; }
+/* 위험 식품: 「다른 이름 · 출처」 터치 44px */
+.toxic-item .more summary { min-height: 44px; }
+.symptom-status { padding: 12px 16px; border-radius: var(--radius-input); background: var(--accent-soft); }
+.nowrap { white-space: nowrap; }
+/* 제품 수치 고치기 (11/16 진기) — 입력 먼저, 다시 찍기는 아래 */
+.scan-flow, .scan-edit { display: grid; gap: var(--gap); min-width: 0; }
+.scan-edit > .scan-form-card { order: -1; }
+.rec .pick .pick-again, .pick .pick-again { box-shadow: none; width: auto; min-height: 44px; border: 0; background: none; justify-content: flex-start; padding: 0 4px; color: var(--accent); }
+
+/* 안고 재기 (2026-11-16 인터뷰 근거 기능 4) — 체중 칸 바로 아래 접힘 */
+.hold-weigh-body { padding: 12px; border-radius: 12px; background: var(--accent-soft); }
+/* minmax(0,1fr) — 1fr 은 입력칸의 기본 너비(약 20자) 밑으로 안 줄어 폰에서 옆으로 66px 밀렸다 */
+.hold-weigh-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.hold-weigh-row label { display: grid; gap: 4px; font-size: 0.875rem; font-weight: 600; min-width: 0; }
+.hold-weigh-row input { min-height: 48px; width: 100%; min-width: 0; }
+.hold-weigh-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hold-weigh-result b { font-size: 1.25rem; }
+.hold-weigh-result .btn { min-height: 44px; }
+
+/* 숟가락 무게 재기 (2026-11-16 인터뷰 근거 기능 2) — 기록 추가의 양 칸 바로 아래에서 펼친다 */
+.scoop-setup { padding: 12px; border-radius: 12px; background: var(--accent-soft); }
+.scoop-setup-row { display: flex; align-items: flex-end; gap: 8px; flex-wrap: wrap; }
+.scoop-setup-row .field { flex: 1 1 140px; }
+.scoop-setup-row .btn { min-height: 48px; }
+.scoop-setup-row .link-btn { min-height: 44px; }
+
+/* 기록 알림 (2026-11-16 인터뷰 근거 기능 3) — 시각 고르기 최대 3개 */
+.reminder-hours { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.reminder-hour { display: inline-flex; align-items: center; gap: 8px; }
+.reminder-hour select { min-height: 48px; min-width: 96px; }
+.reminder-hours .link-btn { min-height: 44px; }
+
+/* 예시 강아지 (11/19 캡스톤 경진대회) — 등록 화면 맨 위 한 줄 카드 */
+.sample-dog-card { margin-bottom: 16px; }
+.sample-dog { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sample-dog > .stack { flex: 1 1 280px; }
+.sample-dog .btn { flex: 0 0 auto; min-height: 48px; }
+@media (max-width: 560px) { .sample-dog .btn { flex: 1 1 100%; } }
+/* 강아지 등록 제거 (11/19) — 정보 고치기 맨 아래. 빨강 금지(색 규칙) → 독성색 진보라 테두리 */
+.leave-dog { padding: 4px 4px 0; }
+.leave-dog-open { color: var(--muted); min-height: 44px; }
+.btn-danger-soft { background: var(--surface); color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
+/* 흔들린 사진 확인 (11/19) — 주의 계열(황갈). 막지 않고 「다시 찍기 / 그대로 읽기」 */
+.shake-notice { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius, 14px); background: var(--caution-soft); border: 1.5px solid var(--caution); color: var(--ink); }
+.shake-notice b { color: var(--caution); }
+.shake-notice .row { gap: 8px; flex-wrap: wrap; }
+
+/* 숫자로 비교 — 방향·성분 숫자 토글, 조단백·조지방 뜻 한 줄 (2026-11-25) */
+.compare-toggle { margin-top: 8px; }
+.compare-toggle .seg button { white-space: normal; line-height: 1.3; }
+.compare-def { margin: 6px 0 0; }
+
+/* 숫자로 비교 — 생애주기 · 크기 · 빼고 볼 원료 필터 (2026-11-25). 폰(390)에서 이름은 칩 위 한 줄, 원료 칩은 옆으로 넘기는 한 줄 */
+.compare-filters { display: grid; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); min-width: 0; }
+.compare-filter-row { display: grid; gap: 6px; min-width: 0; }
+.compare-filter-name { font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.compare-chips button { min-height: 44px; }
+.compare-chips-scroll { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 4px; max-width: 100%; }
+.compare-chips-scroll button { flex: none; white-space: nowrap; }
+.compare-filter-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.compare-hide { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.compare-hide input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent-fill); }
+.compare-hide:has(input:disabled) { color: var(--muted); cursor: default; }
+.compare-filter-foot .link-btn { min-height: 44px; }
+.compare-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 2px 0 0; overflow-wrap: anywhere; }
+@media (min-width: 600px) { .compare-filter-row { grid-template-columns: 96px minmax(0, 1fr); align-items: center; } }
+
+/* 구매처 제휴 링크 (2026-11-27 A7) — 일부러 눈에 안 띄게: 회색 테두리 · 채움 없음. 모든 제품 같은 모양, 색은 토큰만 (강아지 2색형 규칙) */
+.buy-disclosure { display: grid; gap: 4px; margin: 8px 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-input); background: var(--surface); }
+.buy-disclosure p { margin: 0; overflow-wrap: anywhere; }
+.buy-ad { display: inline-flex; align-items: center; padding: 0 6px; border: 1px solid var(--ink); border-radius: 6px; color: var(--ink); font-size: 0.75rem; font-weight: 700; line-height: 18px; white-space: nowrap; vertical-align: 1px; }
+.buy-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 6px 0 0; }
+.buy-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink); font-weight: 700; text-decoration: none; }
+.buy-link:hover { border-color: var(--muted); }
+.buy-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 건강 정보 /health (2026-11-26 A8) — 칸 바로가기 · 진료 분야 검색은 알약 링크. 색은 토큰만 */
+.health-toc, .health-sec .row { gap: 8px; }
+.health-chip, .doc-main a.health-chip { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); font-weight: 700; text-decoration: none; }
+.health-chip:hover { box-shadow: var(--shadow); }
+.health-sec { scroll-margin-top: 16px; padding-top: 8px; }
+.health-sec h3 { margin: 4px 0 0; }
+.health-checks li + li { margin-top: 4px; }
+/* 조건 검색 버튼 4개 — PC 에서 한 줄에 우겨 넣으면 글자가 두 줄로 꺾여서 칸 폭을 정해 둔다 */
+.health-sec .hospital-btns { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.health-sec .hospital-btns .btn { white-space: nowrap; }
+
+/* 전화 전에 메모 만들기 (A5-1 · 2026-11-27) · AI 전화 실험실 (A5-2) — 색은 tokens.css 변수만 */
+.booking-memo > .btn { align-self: flex-start; }
+@media (max-width: 599px) { .booking-memo > .btn { align-self: stretch; min-height: 48px; } }
+.booking-memo-text { margin: 0; padding: 14px 16px; border-radius: var(--radius-input); background: var(--bg); color: var(--ink); border: 1px solid var(--line); font: inherit; line-height: 1.6; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.lab-log { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.lab-log li { padding: 10px 14px; border-radius: var(--radius-input); border: 1px solid var(--line); background: var(--surface); }
+.lab-log li[data-role="agent"] { background: var(--accent-soft); border-color: var(--sky); }
+.lab-log li[data-role="staff"] { background: var(--tip-butter); color: var(--tip-butter-ink); }
+.lab-log .lab-who { display: block; font-size: 0.8125rem; font-weight: 700; color: var(--muted); }
+.lab-flag { color: var(--caution); font-weight: 600; font-size: 0.8125rem; }
+
+/* ── 2026-12-04 읽을거리 화면(증상 정보 · 건강 정보 · 도움말) 읽기 편하게 — 진기 「눈 아파」
+   규칙: 글자 3단계(제목 · 소제목 1.0625rem/800 · 본문 1rem, 줄 간격 1.6) · 목록은 짧게 · 누르는 곳 44px 이상 · 출처는 접어 둠
+   근거: KRDS(본문 16px 이상 · 줄 간격 150% 이상) · NN/g(크기 3단계 이하) · NHS care card(긴급 정보는 상자 + 행동형 제목) ── */
+.doc-main h2 { font-size: 1.0625rem; line-height: 1.4; }
+.doc-main h3 { font-size: 1rem; font-weight: 700; line-height: 1.4; margin: 0; }
+.doc-main li { line-height: 1.6; }
+.doc-main .lead { margin-top: -10px; }
+/* 「병원에 가야 하는 신호」 상자 — 주의색(황갈). 독성색(진보라)은 위험 식품 전용이라 안 쓴다. 왼쪽 띠 + 제목으로도 구분 (색만 믿지 않는다) */
+.care-box { gap: 10px; padding: 16px 18px; border-radius: var(--radius-input); background: var(--caution-soft); border-left: 6px solid var(--caution); }
+.doc-main .care-box h2 { margin: 0; color: var(--caution); }
+.care-box li::marker { color: var(--caution); }
+.care-box .fold-src { border-top: 1px solid rgb(143 93 20 / 0.25); margin-top: 2px; }
+/* 접어 둔 칸 — 출처 · 원인의 예시 · 예약 */
+.fold { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.fold + .fold, .care-box .fold { border-bottom: 0; }
+.fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding-block: 10px; font-weight: 700; cursor: pointer; list-style: none; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); rotate: 45deg; margin-right: 6px; transition: rotate var(--dur-fast) var(--ease-out); }
+.fold[open] > summary::after { rotate: -135deg; }
+.fold > summary .muted { font-weight: 400; margin-right: auto; margin-left: 6px; }
+.fold-body { padding-bottom: 14px; }
+.fold-src > summary { font-size: 0.875rem; color: var(--muted); }
+.fold-src ul { padding-bottom: 12px; font-size: 0.875rem; }
+.fold-src a { color: var(--muted); overflow-wrap: anywhere; }
+/* 증상 고르기 — 2열 큰 칸 */
+.doc-main .sym-grid { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.doc-main a.sym-tile { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 54px; padding: 0 16px; border-radius: var(--radius-input); background: var(--accent-soft); color: var(--ink); font-weight: 700; font-size: 1rem; text-decoration: none; }
+.sym-tile::after { content: ""; flex: none; width: 8px; height: 8px; border-right: 2px solid var(--accent); border-top: 2px solid var(--accent); rotate: 45deg; }
+.sym-tile:hover { box-shadow: var(--shadow); }
+.read-sec { gap: 8px; }
+.doc-main .read-sec h2 { margin-top: 6px; }
+.back-line { margin-bottom: -8px; }
+.back-line .link { display: inline-flex; align-items: center; min-height: 44px; }
+.note-line { color: var(--muted); }
+.doc-main a.btn { text-decoration: none; }
+/* 블록형 토글 (12/5 진기) — 응급 신호 · 시기 · 성분. 접힌 채로 칸 하나, 누르면 그 자리에서 펼쳐진다 */
+.care-fold { padding: 0; }
+.care-fold > summary, .fold-card > summary { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 10px 16px 10px 18px; cursor: pointer; list-style: none; }
+.care-fold > summary::-webkit-details-marker, .fold-card > summary::-webkit-details-marker { display: none; }
+.care-fold > summary::after, .fold-card > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; rotate: 45deg; margin: 0 6px 4px 4px; transition: rotate var(--dur-fast) var(--ease-out); }
+.care-fold[open] > summary::after, .fold-card[open] > summary::after { rotate: -135deg; margin-bottom: -4px; }
+.care-fold > summary { color: var(--caution); }
+.care-fold > summary h2 { margin: 0; }
+.fold-count { margin-left: auto; font-size: 0.875rem; font-weight: 700; }
+.care-fold > .fold-body, .fold-card > .fold-body { gap: 10px; padding: 0 18px 16px; }
+.fold-card { border-radius: var(--radius-input); background: var(--accent-soft); }
+.fold-card > summary { color: var(--accent); }
+.fold-card-title { display: grid; gap: 2px; margin-right: auto; min-width: 0; color: var(--ink); }
+.fold-card .fold-src { border-top: 1px solid rgb(47 91 255 / 0.18); border-bottom: 0; }
+.health-sec .fold-card h3 { margin: 0; }
+/* 건강 정보: 고른 칸 표시 */
+.health-chip[aria-current="page"], .doc-main a.health-chip[aria-current="page"] { background: var(--accent-fill, var(--accent)); color: var(--accent-ink, #fff); }
+/* 도움말: 묶음 제목은 소제목 크기로, 질문은 접힌 채 한 줄 */
+.doc-main .help-group-title { font-size: 1.0625rem; margin: 14px 0 0; scroll-margin-top: 16px; }
+.help-group { scroll-margin-top: 16px; }
+.qa summary { min-height: 48px; }
+.doc-main .qa summary h3 { font-size: 1rem; font-weight: 700; }
+
+/* ── 2026-12-05 숫자로 비교 읽기 편하게 — 제품 줄은 이름 · 고른 숫자만, 나머지는 「자세히」 ── */
+.compare-opts { border-bottom: 0; }
+.compare-opts > summary .muted { font-size: 0.8125rem; text-align: right; }
+.compare-more { border: 0; margin-top: 2px; }
+.compare-more > summary { justify-content: flex-start; gap: 6px; min-height: 44px; padding-block: 6px; font-size: 0.875rem; font-weight: 600; color: var(--accent); }
+.compare-more > summary::after { border-color: var(--accent); width: 7px; height: 7px; margin: 0 0 3px 2px; }
+.compare-more[open] > summary::after { margin-bottom: -3px; }
+.compare-more > .fold-body { gap: 4px; padding-bottom: 6px; }
+.compare-key b { font-size: 1.25rem; }
+/* 음식 위쪽 버튼이 셋(찾기 · 비교 · 위험 식품)이 됐다 — 폰에선 그림을 빼고 한 줄로 */
+@media (max-width: 599px) { .foods-tabs a { padding: 0 6px; gap: 0; font-size: 0.875rem; white-space: nowrap; } .foods-tabs a svg { display: none; } }
+/* 조건으로 찾기: 「기록하기」는 글자 버튼 — 폰의 동그란 아이콘 칸 규칙에서 뺀다 */
+@media (max-width: 599px) { .find-list li { grid-template-columns: 44px minmax(0, 1fr); } .find-list .food-management-actions { grid-column: 2 / -1; justify-content: flex-start; } .foods-list.find-list .food-management-actions .btn { width: auto; min-width: 120px; padding: 0 16px; } }
+.vaccine-schedule h2 { margin: 0; font-size: 1.0625rem; }
+
+/* 내 정보 다시 짬 (2026-12-08) — 계정 · 기기 설정만, 한 줄로 좁게. 강아지별 것은 건강 → 가족 · 알림 */
+.me-page { max-width: 640px; }
+.me-dogs { list-style: none; margin: 0; padding: 0; display: grid; }
+.me-dogs li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.me-dogs li:first-child { border-top: 0; }
+.me-dogs .quiet-row-btn { min-height: 44px; padding: 0 16px; font-size: 0.875rem; }
+.family-manage .quiet-row-btn { min-height: 44px; padding: 0 14px; font-size: 0.875rem; }
+.delete-account { margin-top: 8px; }
+.delete-account-open { color: var(--muted); font-weight: 600; min-height: 44px; }
+.join-dog h2 { font-size: 1rem; }
+.join-dog-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.join-dog-row .field { flex: 1 1 180px; }
+.join-dog-row .btn { flex: none; }
+/* 작은 단추는 옆으로 나란히 — .row 는 좁으면 한 줄씩 꽉 채워서, 드물게 쓰는 단추가 제일 크게 보였다 */
+.me-dogs li > .row, .family-manage li .row > .row { flex: none; flex-wrap: nowrap; width: auto; gap: 8px; }
+.me-dogs li > .row > .btn, .family-manage li .row > .row > .btn, .family-manage > .row > .quiet-row-btn { flex: none; width: auto; }
+.family-manage li > .row { flex-wrap: nowrap; align-items: center; }
+.join-dog-closed { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.join-dog-closed .btn { flex: none; min-height: 44px; }

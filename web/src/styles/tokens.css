@@ -3,55 +3,106 @@
   /* only light — 폰 브라우저(삼성 인터넷 등)가 밝은 화면을 제멋대로 어둡게 칠하지 않게. 어두운 화면은 아래 우리 값으로만 */
   color-scheme: only light;
   --accent: #2f5bff;
+  /* 11/16 디자인 리뷰: 파랑을 「글자·선」과 「채운 면(흰 글자 얹음)」 두 역할로 나눈다 — 어둡게에서 한 색으로는 둘 다 4.5:1 을 못 넘었다 */
+  --accent-fill: #2f5bff; /* 흰 글자 5.2:1 */
   --accent-ink: #ffffff;
-  --accent-soft: #e8eeff;
-  --butter: #fff1a8;
-  --sky: #cfe6ff;
-  --blush: #ffd9e1;
-  --bg: #f7f6f3;
+  --accent-soft: #edf1ff; /* 11/29 접근성 A10: #e8eeff → 한 톤 밝게 — 그 위 --accent 글자(뱃지·칩) 4.46 → 4.59:1 */
+  --butter: #ffe88a; /* 11/5 한 단계 진하게 (명도 차이) */
+  --sky: #c3dbff;
+  --blush: #dad7ff; /* 연보라 — 예전 분홍. 강아지가 보는 색(파랑·노랑 계열)만 쓴다 (2026-11-04 진기) */
+  /* 2026-11-05 멘토(담은디자인) 「전부 파스텔이라 평평하다 — 명도 차이를」: 바탕을 한 단계 내리고(흰 카드가 뜨게) 발자국 패턴을 아주 연하게.
+     색상은 그대로(강아지가 보는 파랑·노랑 계열), 밝기 단계만 벌린다: 바탕 < 연한 톤 카드 < 흰 카드 */
+  /* 11/16 진기 「밝게 보기는 확실하게 밝게」: 회색빛 #eceff6 → 거의 흰 바탕. 흰 카드와의 구분은 그림자·테두리로 */
+  --bg: #f7f9fd;
+  /* 11/11 멘토 「발자국 패턴에 변화」: 같은 발자국 두 개 반복 → 걸어가는 발자국 길(크기·각도·진하기 다름, 둘은 파랑 기운). 타일 240 */
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cg transform='translate(34 206) rotate(28) scale(1.0)' fill='rgb(17 24 39 / 0.043)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(66 174) rotate(40) scale(0.92)' fill='rgb(47 91 255 / 0.058)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(84 132) rotate(26) scale(0.84)' fill='rgb(17 24 39 / 0.035)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(116 104) rotate(38) scale(0.76)' fill='rgb(17 24 39 / 0.029)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(134 64) rotate(24) scale(0.68)' fill='rgb(47 91 255 / 0.046)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(196 176) rotate(-18) scale(1.35)' fill='rgb(17 24 39 / 0.026)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(206 38) rotate(12) scale(0.6)' fill='rgb(17 24 39 / 0.029)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3C/svg%3E");
   --surface: #ffffff;
   --ink: #111827;
-  --muted: #6b7280;
-  --line: #e5e8ef;
-  /* 의미색 — 포인트 색과 별개. 독성과 주의는 반드시 다른 색 */
-  --toxic: #e5484d;
-  --toxic-soft: #ffe3e6;
-  --caution: #b7791f;
+  --muted: #525b6d; /* 11/5 보조 글자 한 단계 진하게 · 11/29 접근성 A10 #596274 → 한 번 더: --sky 위 4.35 → 4.84 · --blush 위 4.42 → 4.92 · 흰 칸 6.83:1 */
+  --line: #d9dee9;
+  /* 11/29 접근성 A5: 입력칸 테두리 — 칸과 카드가 같은 흰색이라 테두리가 유일한 경계 → 3:1 이상 (흰 칸 3.66 · 바탕 3.47). 장식 선(--line)은 그대로 */
+  --field-line: #7d8699;
+  /* 의미색 — 포인트 색과 별개. 독성과 주의는 반드시 다른 색.
+     🐶 빨강은 강아지가 못 보는 색이라 독성 = 진보라(청자색 계열), 주의 = 황갈(노랑 계열) (2026-11-04 진기 「강아지가 볼 수 있는 색만」) */
+  --toxic: #5b2edb;
+  --toxic-soft: #ece6ff;
+  --caution: #8f5d14; /* 11/16 #b7791f → 한 단계 진하게: 흰 글자·노랑 바탕 위 글자 모두 4.5:1 이상 (예전 3.6:1) */
   --caution-soft: #fff3d6;
   --on-strong: #ffffff; /* 독성·주의 뱃지처럼 진한 색 위의 글자 */
   /* 랜딩 카드 키워드 전용 */
-  --kw-orange: #ff8a3d;
-  --kw-green: #22b573;
+  --kw-orange: #e0a200; /* 이름은 그대로, 값은 노랑 */
+  --kw-green: #7c5cff; /* 이름은 그대로, 값은 보라 */
   --radius-card: 28px;
   --radius-input: 16px;
   --radius-pill: 999px;
-  --shadow: 0 6px 24px rgb(17 24 39 / 0.06);
+  --shadow: 0 4px 16px rgb(17 24 39 / 0.06), 0 0 0 1px #e3e7ef; /* 11/16 디자인 리뷰: 바탕과 흰 카드 명도 차가 작아 1px 선으로 경계를 */
   --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 둥근 제목 글꼴 (11/17 진기 「D3」) — 주아를 92% 로. 작은 UI(단위 버튼·칩·탭)는 85% (fonts-jua.css) */
+  --font-display: "Jua 92", var(--font);
+  --font-display-sm: "Jua 85", var(--font);
   --gap: 16px;
   --tabbar-h: 64px;
+  /* 2026-11-04 개편 — 버튼 손맛·움직임. 값은 여기, 쓰는 곳은 ui.css .btn */
+  --accent-grad: linear-gradient(135deg, #3563ff 0%, #2f5bff 60%, #2a4fe0 100%); /* 시작점도 흰 글자 4.5:1 이상 */
+  --shadow-btn: 0 8px 20px rgb(47 91 255 / 0.22);
+  --shadow-hover: 0 12px 28px rgb(17 24 39 / 0.1);
+  --dur-fast: 120ms;
+  --dur: 220ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --kibble: #c98a4b;
+  --kibble-dark: #a86d33;
+  /* 「오늘의 한마디」 노랑 날 (11/19 진기 「파랑·노랑 둘로 돌려가며」). 주의색(--caution-soft)은 경고로 읽혀서 따로 둔다. 제목 글자 7:1 이상 */
+  --tip-butter: #fff6cc;
+  --tip-butter-ink: #6b4f00;
+  /* 11/29 법·문구 점검 L12: 지우기·숨기기 같은 되돌리기 어려운 버튼 색. 값은 독성과 같아도 이름을 나눈다 — 독성 색(--toxic)은 위험 식품에만 */
+  --danger: #5b2edb;
+  /* 11/29 점검 L11: 그림자 · 빛 번짐에 쓰는 색의 RGB 채널 — rgb(var(--shadow-blue-rgb) / 0.2) 처럼 투명도만 화면 파일에서 고른다.
+     어둡게 보기에서도 예전처럼 같은 값 (화면 파일에 직접 쓰던 값을 그대로 옮김) */
+  --shadow-blue-rgb: 47 91 255;   /* 포인트 파랑 */
+  --shadow-ink-rgb: 17 24 39;     /* 글자 검정 */
+  --glow-gold-rgb: 183 121 31;    /* 랜딩 노랑 번짐 (예전 주의 황갈 값) */
+  --white-rgb: 255 255 255;
+  /* 랜딩 · 홈 반짝이(노랑) */
+  --spark: #f5c518;
+  /* 어둡게 보기 입력칸 — 카드보다 한 단계 어두운 면 · 보이는 테두리 */
+  --field-dark-bg: #15171b;
+  --field-dark-line: #707a8c; /* 11/29 접근성 A5: #596274(2.93:1) → 어두운 칸 위 4.15:1 */
+  /* ⚠️ CSS 변수를 못 쓰는 두 곳은 같은 값을 직접 적는다: index.html theme-color · public/manifest.webmanifest theme_color = --accent (#2f5bff).
+     예외: components/GoogleG.tsx 의 4색(빨강·초록 포함)은 Google 로고 사용 규정 그대로라 여기로 옮기지 않는다 */
 }
 
-/* 어둡게 보기 — 사용자가 골랐을 때만 (기본은 밝게, 2026-10-13 진기 결정). 고른 값은 lib/theme.ts 가 <html data-theme> 에 적는다.
+/* 어둡게 보기 — 고른 사람만 (11/16 저녁 다시 기본 밝게). 밝게를 고르면 data-theme 이 빠진다. 고른 값은 lib/theme.ts 가 <html data-theme> 에 적는다.
    파스텔 세 가지는 어두운 바탕에서 눈부시지 않게 채도를 낮춘 짙은 색으로 */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --accent: #4f74ff;
+  --accent: #8fa8ff; /* 글자·선 — 어두운 카드 위 7:1 (예전 #4f74ff 4.1:1) */
+  --accent-fill: #3155da; /* 채운 면 — 흰 글자 6.1:1 (예전 4.0:1) */
   --accent-ink: #ffffff;
   --accent-soft: #1b2548;
   --butter: #4a3e14;
   --sky: #15305c;
-  --blush: #4b1f2c;
-  --bg: #111317;
+  --blush: #2a2650;
+  --bg: #0f1115;
+  --bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240'%3E%3Cg transform='translate(34 206) rotate(28) scale(1.0)' fill='rgb(255 255 255 / 0.03)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(66 174) rotate(40) scale(0.92)' fill='rgb(120 150 255 / 0.052)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(84 132) rotate(26) scale(0.84)' fill='rgb(255 255 255 / 0.024)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(116 104) rotate(38) scale(0.76)' fill='rgb(255 255 255 / 0.02)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(134 64) rotate(24) scale(0.68)' fill='rgb(120 150 255 / 0.042)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(196 176) rotate(-18) scale(1.35)' fill='rgb(255 255 255 / 0.019)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(206 38) rotate(12) scale(0.6)' fill='rgb(255 255 255 / 0.02)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-9.5' cy='-3' r='3.4'/%3E%3Ccircle cx='-3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='3.5' cy='-8' r='3.6'/%3E%3Ccircle cx='9.5' cy='-3' r='3.4'/%3E%3C/g%3E%3C/svg%3E");
   --surface: #1c1f25;
   --ink: #f2f3f5;
-  --muted: #a4a9b4;
+  --muted: #aeb4c0;
   --line: #2f333b;
-  --toxic: #ff6b70;
-  --toxic-soft: #3b1a1e;
+  --toxic: #a08bff;
+  --toxic-soft: #2a2050;
   --caution: #e3a53d;
   --caution-soft: #3a2c10;
   --on-strong: #15171b;
-  --kw-orange: #ff9d5c;
-  --kw-green: #3fcf8e;
+  --kw-orange: #f2c14e;
+  --kw-green: #a08bff;
   --shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+  --accent-grad: linear-gradient(135deg, #4066f0 0%, #3155da 60%, #2b4bc4 100%);
+  --shadow-btn: 0 8px 20px rgb(79 116 255 / 0.3);
+  --shadow-hover: 0 12px 28px rgb(0 0 0 / 0.5);
+  --kibble: #b9793d;
+  --kibble-dark: #8f5a28;
+  --tip-butter: #332c12;
+  --tip-butter-ink: #f2c14e;
+  --danger: #a08bff;
+  --spark: #f2c14e;
 }

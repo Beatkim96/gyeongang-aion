@@ -10,6 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { checkBuyLinks } from "./affiliateHosts.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DATA = join(HERE, "..", "data");
@@ -29,6 +30,11 @@ for (const [jsonName, tsName] of FILES) {
   let parsed;
   try { parsed = JSON.parse(readFileSync(src, "utf8")); }
   catch (e) { console.error(`[genData] ${jsonName} 이 JSON 이 아님: ${e.message}`); process.exitCode = 1; continue; }
+  // 🔴 구매처 제휴 링크는 여기서 멈춘다 (A7) — 다른 칸과 달리 「건너뛰고 경고」가 아니라 빌드 · 시험 실패. 엉뚱한 주소로 광고가 나가면 안 돼서
+  if (jsonName === "compare.json") {
+    const bad = checkBuyLinks(parsed);
+    if (bad.length) { console.error(`[genData] compare.json 구매처 링크 ${bad.length}건이 틀림 — 생성 안 함\n` + bad.join("\n")); process.exitCode = 1; continue; }
+  }
   const body = [
     `// 🔴 자동 생성 — functions/data/${jsonName} 에서 (node functions/scripts/genData.mjs). 손으로 고치지 말 것.`,
     `//    내용을 바꾸려면 JSON 을 고치고 다시 생성한다. 형식 검사는 이 파일을 읽는 shared 모듈이 한다.`,

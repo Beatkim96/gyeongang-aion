@@ -1,0 +1,5 @@
+
+# RNNoise 모델 — 줄바꿈 변환 금지 (docs/design/2026-11-05/video/rnnoise)
+*.rnnn -text
+# 글꼴 — 바이트 그대로
+*.woff2 binary

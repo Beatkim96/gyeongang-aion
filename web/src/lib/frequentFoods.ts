@@ -7,6 +7,8 @@ export type FrequentItem = {
   cancelled?: boolean
   /** 「개」로 적은 기록이면 그 개수 (2026-10-27 기능 2차 D) */
   pieces?: number
+  /** 「숟가락」으로 적은 기록이면 그 숟가락 수 (2026-11-16 인터뷰 근거 기능 2) */
+  scoops?: number
   /** 제품 문서의 kind. 사람 음식은 빠른 기록에 넣지 않는다 (위험 식품이 한 번에 눌리지 않게) */
   kind: 'feed' | 'treat' | 'human'
 }
@@ -38,16 +40,19 @@ export function lastAmounts(items: FrequentItem[]): Map<string, number> {
 }
 
 /** 제품마다 마지막 기록(취소 제외)이 「개」로 적혔으면 그 개수. 마지막이 g 이면 넣지 않는다 — 버튼이 「3개」로 보일지 정한다 */
-export function lastPieces(items: FrequentItem[]): Map<string, number> {
+export function lastPieces(items: FrequentItem[], unit: 'pieces' | 'scoops' = 'pieces'): Map<string, number> {
   const out = new Map<string, number>()
   const seen = new Set<string>()
   for (const item of [...items].filter(i => !i.cancelled).sort((a, b) => b.atMs - a.atMs)) {
     if (seen.has(item.foodId)) continue
     seen.add(item.foodId)
-    if (item.pieces != null) out.set(item.foodId, item.pieces)
+    const n = item[unit]
+    if (n != null) out.set(item.foodId, n)
   }
   return out
 }
+/** 마지막 기록이 「숟가락」이면 그 숟가락 수 (2026-11-16 인터뷰 근거 기능 2) — lastPieces 와 같은 규칙 */
+export const lastScoops = (items: FrequentItem[]) => lastPieces(items, 'scoops')
 
 export type FrequentButton = { foodId: string; amountG: number | null; pinned: boolean }
 

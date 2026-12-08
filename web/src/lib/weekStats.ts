@@ -12,17 +12,18 @@ export function weekDays(today: string): string[] {
 }
 
 export type StatRecord = { day: string; by: string; kcal: number | null; cancelled?: boolean }
-export type DayStat = { day: string; kcal: number; unknown: number }
+export type DayStat = { day: string; kcal: number; unknown: number; count: number } // count: 취소 안 한 기록 수 — 0 이면 「기록 없음」(0 kcal 과 구분)
 export type PersonStat = { by: string; count: number; kcal: number }
 
 export function weekStats(records: StatRecord[], days: string[]) {
-  const byDay = new Map(days.map(day => [day, { day, kcal: 0, unknown: 0 }]))
+  const byDay = new Map(days.map(day => [day, { day, kcal: 0, unknown: 0, count: 0 }]))
   const people = new Map<string, PersonStat>()
   for (const r of records) {
     const day = byDay.get(r.day)
     if (!day || r.cancelled) continue
     const person = people.get(r.by) ?? { by: r.by, count: 0, kcal: 0 }
     person.count += 1
+    day.count += 1
     if (r.kcal == null) day.unknown += 1
     else { day.kcal += r.kcal; person.kcal += r.kcal }
     people.set(r.by, person)

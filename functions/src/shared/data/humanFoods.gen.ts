@@ -17,7 +17,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "carrot_raw",
@@ -35,7 +36,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "carrot_blanched",
@@ -53,7 +55,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "「당근, 뿌리, 찐것」(F041000B099e) 은 상세 페이지에 일반성분 값이 비어 있어 데친것으로 대체"
+    "note": "성분표의 찐 것 항목에 값이 없어 데친 것 값이에요",
+    "devNote": "「당근, 뿌리, 찐것」(F041000B099e) 은 상세 페이지에 일반성분 값이 비어 있어 데친것으로 대체"
   },
   {
     "id": "cucumber_raw",
@@ -71,7 +74,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 는 품종별(다다기·취청 등)로만 있음. 가장 흔한 다다기 선택"
+    "note": null,
+    "devNote": "DB 는 품종별(다다기·취청 등)로만 있음. 가장 흔한 다다기 선택"
   },
   {
     "id": "broccoli_raw",
@@ -89,7 +93,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "cabbage_raw",
@@ -107,7 +112,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "kabocha_steamed",
@@ -125,7 +131,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "potato_steamed",
@@ -143,7 +150,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 는 품종별(수미·대지 등)로만 있음. 국내 최다 재배 품종 수미 선택"
+    "note": null,
+    "devNote": "DB 는 품종별(수미·대지 등)로만 있음. 국내 최다 재배 품종 수미 선택"
   },
   {
     "id": "zucchini_raw",
@@ -161,7 +169,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "spinach_blanched",
@@ -179,7 +188,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "paprika_red_raw",
@@ -197,7 +207,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "radish_raw",
@@ -215,7 +226,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "tomato_raw",
@@ -233,7 +245,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "onion_raw",
@@ -251,7 +264,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "양파·마늘 (부추속 채소)",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "garlic_raw",
@@ -269,7 +283,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "양파·마늘 (부추속 채소)",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "green_onion_raw",
@@ -287,7 +302,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "양파·마늘 (부추속 채소)",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "apple_raw",
@@ -305,7 +321,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "banana_raw",
@@ -323,7 +340,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "blueberry_raw",
@@ -341,7 +359,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "watermelon_raw",
@@ -359,7 +378,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "적육질(빨간 과육)"
+    "note": "빨간 과육 기준이에요",
+    "devNote": "적육질(빨간 과육)"
   },
   {
     "id": "pear_raw",
@@ -377,7 +397,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "strawberry_raw",
@@ -395,7 +416,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "oriental_melon_raw",
@@ -413,7 +435,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "mango_raw",
@@ -431,7 +454,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "peach_white_raw",
@@ -449,7 +473,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "tangerine_raw",
@@ -467,7 +492,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "persimmon_sweet_raw",
@@ -485,7 +511,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "kiwi_green_raw",
@@ -503,7 +530,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "pineapple_raw",
@@ -521,7 +549,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "grape_campbell_raw",
@@ -539,7 +568,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "포도·건포도",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "raisin",
@@ -557,7 +587,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "포도·건포도",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "chicken_breast_boiled",
@@ -575,7 +606,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "chicken_thigh_boiled",
@@ -593,7 +625,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "beef_brisket_boiled",
@@ -611,7 +644,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 에 「소고기, 삶은것」 일반 항목은 없고 부위별만 있음. 삶아서 주는 부위로 양지 선택"
+    "note": null,
+    "devNote": "DB 에 「소고기, 삶은것」 일반 항목은 없고 부위별만 있음. 삶아서 주는 부위로 양지 선택"
   },
   {
     "id": "pork_tenderloin_boiled",
@@ -629,7 +663,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "duck_boiled",
@@ -647,7 +682,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "껍질 제거 삶은것 항목은 없음"
+    "note": "성분표에 껍질을 뺀 삶은 것 항목이 없어 껍질 포함 값이에요",
+    "devNote": "껍질 제거 삶은것 항목은 없음"
   },
   {
     "id": "salmon_grilled",
@@ -665,7 +701,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "「연어, 구운것, 소금첨가」 대신 소금 표기 없는 홍연어 구운것 선택"
+    "note": null,
+    "devNote": "「연어, 구운것, 소금첨가」 대신 소금 표기 없는 홍연어 구운것 선택"
   },
   {
     "id": "hwangtae_dried",
@@ -683,7 +720,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 항목명은 「명태, 황태, 포, 말린것」"
+    "note": null,
+    "devNote": "DB 항목명은 「명태, 황태, 포, 말린것」"
   },
   {
     "id": "bugeo_dried",
@@ -701,7 +739,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 항목명은 「명태, 북어, 말린것」"
+    "note": null,
+    "devNote": "DB 항목명은 「명태, 북어, 말린것」"
   },
   {
     "id": "anchovy_small_dried",
@@ -719,7 +758,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "mackerel_grilled",
@@ -737,7 +777,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "lamb_shoulder_boiled",
@@ -755,7 +796,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 항목명은 「어린양고기, 수입산, 어깨, 삶은것」"
+    "note": null,
+    "devNote": "DB 항목명은 「어린양고기, 수입산, 어깨, 삶은것」"
   },
   {
     "id": "chicken_liver_boiled",
@@ -773,7 +815,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "egg_boiled",
@@ -791,7 +834,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "quail_egg_boiled",
@@ -809,7 +853,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "yogurt_plain_set",
@@ -827,7 +872,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "cheese_cottage",
@@ -845,7 +891,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 표기는 「치즈, 카테지」"
+    "note": null,
+    "devNote": "DB 표기는 「치즈, 카테지」"
   },
   {
     "id": "cheese_cheddar",
@@ -863,7 +910,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "cheese_mozzarella",
@@ -881,7 +929,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "milk_whole",
@@ -899,7 +948,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "goat_milk",
@@ -917,7 +967,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "rice_white_cooked",
@@ -935,7 +986,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 항목명은 「멥쌀, 백미, 밥」"
+    "note": null,
+    "devNote": "DB 항목명은 「멥쌀, 백미, 밥」"
   },
   {
     "id": "rice_brown_cooked",
@@ -953,7 +1005,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "oatmeal_dry",
@@ -971,7 +1024,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "마른 상태 값. 물에 불리거나 끓이면 g 당 열량이 크게 낮아짐 — 화면에서 「조리 전 무게」임을 밝힐 것"
+    "note": "마른 상태(조리 전) 무게 기준이에요",
+    "devNote": "마른 상태 값. 물에 불리거나 끓이면 g 당 열량이 크게 낮아짐 — 화면에서 「조리 전 무게」임을 밝힐 것"
   },
   {
     "id": "barley_rice_cooked",
@@ -989,7 +1043,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "bread_white",
@@ -1007,7 +1062,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "식빵 항목이 첨가물별로 5종(우유·버터·옥수수·밤·쇼트닝). 시판 식빵에 가까운 「쇼트닝 첨가」 선택 — 바꿔도 됨"
+    "note": "성분표 식빵 항목 중 「쇼트닝 첨가」 값이에요",
+    "devNote": "식빵 항목이 첨가물별로 5종(우유·버터·옥수수·밤·쇼트닝). 시판 식빵에 가까운 「쇼트닝 첨가」 선택 — 바꿔도 됨"
   },
   {
     "id": "corn_sweet_steamed",
@@ -1025,7 +1081,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "알갱이 기준인지 속대 포함인지 DB 에 표기 없음"
+    "note": "알갱이만인지 속대를 포함한 무게인지는 성분표에 적혀 있지 않아요",
+    "devNote": "알갱이 기준인지 속대 포함인지 DB 에 표기 없음"
   },
   {
     "id": "sweet_potato_dried",
@@ -1043,7 +1100,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "tofu",
@@ -1061,7 +1119,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 분류는 「두류」. 앱 카테고리 7개 중 가공식품에 둠"
+    "note": null,
+    "devNote": "DB 분류는 「두류」. 앱 카테고리 7개 중 가공식품에 둠"
   },
   {
     "id": "ham_sliced",
@@ -1079,7 +1138,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "sausage_wiener",
@@ -1097,7 +1157,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "fish_cake",
@@ -1115,7 +1176,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "chicken_breast_fried",
@@ -1133,7 +1195,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "laver_seasoned",
@@ -1151,7 +1214,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "chocolate_dark",
@@ -1169,7 +1233,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "초콜릿·카페인 (메틸잔틴)",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "macadamia_roasted",
@@ -1187,7 +1252,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "마카다미아",
-    "note": "위험 식품 목록 — 열량은 참고용. DB 에 생것 항목 없음(견과류 → 가공식품에 둠)"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용. DB 에 생것 항목 없음(견과류 → 가공식품에 둠)"
   },
   {
     "id": "gum_sugarfree",
@@ -1205,7 +1271,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "자일리톨",
-    "note": "toxicFoods.ts 별칭 「무설탕 껌」에 걸려서 연결. DB 항목에 자일리톨 함유 여부 표기는 없음 — 실제 성분은 제품마다 다름"
+    "note": "제품마다 성분이 달라요. 성분표 항목에는 자일리톨이 들었는지 적혀 있지 않아요",
+    "devNote": "toxicFoods.ts 별칭 「무설탕 껌」에 걸려서 연결. DB 항목에 자일리톨 함유 여부 표기는 없음 — 실제 성분은 제품마다 다름"
   },
   {
     "id": "beer",
@@ -1223,7 +1290,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "술·익히지 않은 반죽 (에탄올)",
-    "note": "위험 식품 목록 — 열량은 참고용"
+    "note": "열량은 참고용이에요",
+    "devNote": "위험 식품 목록 — 열량은 참고용"
   },
   {
     "id": "peanut_butter",
@@ -1241,7 +1309,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": null,
-    "note": "DB 에 「땅콩버터」 단독 항목 없음(「과자, 쿠키, 땅콩버터」만 있음) → 열량 없음"
+    "note": "성분표에 땅콩버터 항목이 따로 없어 열량을 몰라요",
+    "devNote": "DB 에 「땅콩버터」 단독 항목 없음(「과자, 쿠키, 땅콩버터」만 있음) → 열량 없음"
   },
   {
     "id": "raw_beef_round",
@@ -1259,7 +1328,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": "DB 항목명은 「소고기, 한우(1등급), 우둔(우둔살), 생것」. 생식에 많이 쓰는 살코기 부위로 선택"
+    "note": null,
+    "devNote": "DB 항목명은 「소고기, 한우(1등급), 우둔(우둔살), 생것」. 생식에 많이 쓰는 살코기 부위로 선택"
   },
   {
     "id": "raw_chicken_breast",
@@ -1277,7 +1347,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "raw_chicken_wing",
@@ -1295,7 +1366,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": "뼈가 들어 있어 「뼈」 항목(손상·막힘)도 같이 해당"
+    "note": null,
+    "devNote": "뼈가 들어 있어 「뼈」 항목(손상·막힘)도 같이 해당"
   },
   {
     "id": "raw_chicken_neck",
@@ -1313,7 +1385,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": "뼈가 들어 있어 「뼈」 항목(손상·막힘)도 같이 해당"
+    "note": null,
+    "devNote": "뼈가 들어 있어 「뼈」 항목(손상·막힘)도 같이 해당"
   },
   {
     "id": "raw_chicken_gizzard",
@@ -1331,7 +1404,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "raw_chicken_liver",
@@ -1349,7 +1423,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "raw_duck_lean",
@@ -1367,7 +1442,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "raw_pork_ham",
@@ -1385,7 +1461,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "raw_lamb_lean",
@@ -1403,7 +1480,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": "DB 항목명은 「어린양고기, 수입산, 살코기, 생것」"
+    "note": null,
+    "devNote": "DB 항목명은 「어린양고기, 수입산, 살코기, 생것」"
   },
   {
     "id": "raw_egg",
@@ -1421,7 +1499,8 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "날고기·날달걀",
-    "note": null
+    "note": null,
+    "devNote": null
   },
   {
     "id": "raw_salmon",
@@ -1439,6 +1518,7 @@ export const RAW: unknown = [
       "checkedAt": "2026-10-30"
     },
     "toxicId": "raw-fish",
-    "note": null
+    "note": null,
+    "devNote": null
   }
 ];

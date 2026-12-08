@@ -31,7 +31,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         setLoading(false);
         rememberSignedIn(!!u);
         // 프로필 저장은 여기서. signIn() 안에서 하면 화면이 먼저 넘어가 버려서 실패를 못 본다.
-        if (u) rt.ensureUserDoc(u).catch((e) => console.error("users 문서 저장 실패", e));
+        // 연결이 끊긴 채 열었으면(ensureUserDoc 은 서버에 묻는다) 연결이 돌아올 때 한 번 더 (2026-11-29 B1)
+        if (u) rt.ensureUserDoc(u).catch((e) => {
+          console.error("users 문서 저장 실패", e);
+          window.addEventListener("online", () => void rt.ensureUserDoc(u).catch(() => undefined), { once: true });
+        });
+        // 알림을 켜 둔 기기면 토큰을 새로 받아 둔다 — 서버가 지운 토큰이 「켜짐」으로 남지 않게 (2026-11-29 점검 B5)
+        if (u) void import("./push").then((m) => m.refreshPush(u.uid)).catch(() => undefined);
       });
     }).catch((e) => {
       // Firebase 를 못 받았다 (연결 끊김 등). 로그인 안 된 것으로 두면 소개 화면은 보이고, 로그인 버튼이 다시 시도한다.
@@ -45,9 +51,9 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     if (runtime.current) return runtime.current.signIn();
     return loadRuntime().then((rt) => rt.signIn());
   }
-  function signOut() {
-    if (runtime.current) return runtime.current.signOut();
-    return loadRuntime().then((rt) => rt.signOut());
+  function signOut(to?: string) {
+    if (runtime.current) return runtime.current.signOut(to);
+    return loadRuntime().then((rt) => rt.signOut(to));
   }
 
   return (

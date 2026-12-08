@@ -10,6 +10,7 @@ import Steps from './landing/Steps'
 import Principles from './landing/Principles'
 import Closing from './landing/Closing'
 import '../styles/landing.css'
+import Wordmark from '../components/Wordmark'
 
 export default function LandingPage() {
   const { user, loading } = useAuth()
@@ -18,7 +19,7 @@ export default function LandingPage() {
   if (user) return <Navigate to="/today" replace />
   return (
     <div className="land">
-      <header className="land-nav"><span className="brand">견강하게</span><nav className="row small"><a className="land-how" href="#how">어떻게 쓰나요</a><ThemeToggle /><Link to="/help">도움말</Link><Link className="btn btn-primary" style={{ minHeight: 40 }} to="/login">시작하기</Link></nav></header>
+      <header className="land-nav"><span className="brand"><Wordmark size="lg" /></span><nav className="row small"><a className="land-how" href="#how">어떻게 쓰나요</a><ThemeToggle /><Link to="/help">도움말</Link><Link className="btn btn-primary" style={{ minHeight: 40 }} to="/login">시작하기</Link></nav></header>
       <main><Hero /><FeatureCards /><Steps /><Principles /><Closing /></main>
     </div>
   )

@@ -30,6 +30,8 @@ export default function DailyFeedForm({ dogId, current }: { dogId: string; curre
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  // 적용 성공 뒤 버튼이 한 번 톡 — 모양만 (ui.css .btn-done)
+  const [done, setDone] = useState(false)
   const [setByName, setSetByName] = useState('')
   const lookupName = useMemo(() => createUserNameLookup(), [user?.uid])
   const found = useFoodSearch(search)
@@ -72,20 +74,25 @@ export default function DailyFeedForm({ dogId, current }: { dogId: string; curre
         setSaved(next)
         setNotice('자동 기록 설정을 적용했어요.')
       }
+      setDone(true); window.setTimeout(() => setDone(false), 600)
     } catch (e) { setError(friendlyError(e)) } finally { setBusy(false) }
   }
 
   const hourSelect = (label: string, value: number, onChange: (h: number) => void, disabled: boolean) =>
     <Field label={label}><select value={value} disabled={disabled} onChange={e => onChange(Number(e.target.value))}>{HOURS.map(h => <option key={h} value={h}>{h}시</option>)}</select></Field>
 
-  return <form className="stack" onSubmit={save} aria-label="매일 자동 기록">
+  return <form className="stack daily-form" onSubmit={save} aria-label="매일 자동 기록">
     <h2>매일 자동 기록</h2>
-    <p className="small">정한 시각에 기록이 자동으로 들어가요. 안 준 날은 오늘 화면에서 「안 줬어요」를 눌러 주세요. 자동 기록은 정한 사람 이름으로 남아요.</p>
+    <p className="muted small">정한 시각에 기록이 자동으로 들어가요.</p>
+    <details className="more">
+      <summary>안 준 날은요</summary>
+      <p>안 준 날은 오늘 화면에서 「안 줬어요」를 눌러 주세요. 자동 기록은 정한 사람 이름으로 남아요.</p>
+    </details>
     {setByName && <p className="muted small">지금 설정은 {setByName}님이 정했어요. 저장하면 내 이름으로 바뀌어요.</p>}
     <fieldset className="stack" disabled={busy} style={{ border: 0, padding: 0, margin: 0 }}>
       <label className="check"><input type="checkbox" checked={on} onChange={e => { setOn(e.target.checked); setNotice(''); setError('') }} />매일 자동 기록 켜기</label>
       {on && <>
-        <Field label="자동 기록할 제품 검색" hint="이름 앞부분을 2글자 이상 적어 주세요. 사람 음식은 고를 수 없어요">
+        <Field label="자동 기록할 제품 검색" hint="이름 중 한 낱말을 2글자 이상 적어 주세요. 사람 음식은 고를 수 없어요">
           <input value={search} onChange={e => setSearch(e.target.value)} />
         </Field>
         {found.searching && <Loading />}
@@ -108,6 +115,6 @@ export default function DailyFeedForm({ dogId, current }: { dogId: string; curre
     </fieldset>
     <ErrorText message={error} />
     <p className="muted small" role="status">{notice}</p>
-    <Button type="submit" block variant="secondary" disabled={busy || (!on && !saved)}>{busy ? '적용 중…' : '자동 기록 적용'}</Button>
+    <Button type="submit" block variant="secondary" className={done ? 'btn-done' : ''} disabled={busy || (!on && !saved)}>{busy ? '적용 중…' : '자동 기록 적용'}</Button>
   </form>
 }

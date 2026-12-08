@@ -27,8 +27,9 @@ describe('weekStats', () => {
       { day: '2026-10-21', by: 'a', kcal: null },
       { day: '2026-10-20', by: 'a', kcal: 300 }, // 7일 밖
     ], days)
-    expect(out.days.at(-1)).toEqual({ day: '2026-10-27', kcal: 151, unknown: 0 })
-    expect(out.days[0]).toEqual({ day: '2026-10-21', kcal: 0, unknown: 1 })
+    // count = 취소 안 한 기록 수 (11/16 개편 — 0 이면 「기록 없음」). 열량 모름 기록도 센다
+    expect(out.days.at(-1)).toEqual({ day: '2026-10-27', kcal: 151, unknown: 0, count: 2 })
+    expect(out.days[0]).toEqual({ day: '2026-10-21', kcal: 0, unknown: 1, count: 1 })
     expect(out.unknown).toBe(1)
     expect(out.people).toEqual([{ by: 'a', count: 2, kcal: 100 }, { by: 'b', count: 1, kcal: 50 }])
   })

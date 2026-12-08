@@ -13,15 +13,19 @@
     "try": "tsc && node scripts/try-label.mjs",
     "metrics": "tsc && node scripts/metrics.mjs",
     "seed:official": "tsc && node scripts/seedOfficialFoods.mjs",
+    "backfill:tokens": "tsc && node scripts/backfillNameTokens.mjs",
     "serve": "npm run build && firebase emulators:start",
     "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-gyeongang \"node --test test/rules.test.mjs\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-gyeongang \"node --test test/rules.test.mjs\"",
+    "test:family-emu": "npm run build && firebase emulators:exec --only auth,firestore,functions,storage --project demo-gyeongang \"node --test test/family.emu.test.mjs\"",
+    "test:storage-rules": "firebase emulators:exec --only firestore,storage --project demo-gyeongang \"node --test test/storage.rules.test.mjs\""
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.129.0",
     "firebase-admin": "^13.0.0",
     "firebase-functions": "^6.4.0",
+    "pdf-lib": "^1.17.1",
     "sharp": "^0.35.5",
     "zod": "^4.0.0"
   },

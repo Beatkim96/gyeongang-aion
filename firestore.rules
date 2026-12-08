@@ -9,12 +9,49 @@ service cloud.firestore {
     function isMember(dogId) {
       return signedIn() && me() in get(/databases/$(database)/documents/dogs/$(dogId)).data.members;
     }
+    // 가족에서 빠진 사람이 남긴 체중·산책·접종·병원 서류 — 관리자(members[0])가 지울 수 있다 (2026-11-29 보안 점검 M2).
+    // 전엔 올린 사람이 빠지면 아무도 못 지웠다(관리자도, 나간 본인도). 처리방침 3번 문장과 같은 선.
+    // 아직 가족인 사람 것은 그 사람만 지운다 (지우기 = 올린 본인 원칙 유지)
+    function leaverByManager(dogId) {
+      let members = get(/databases/$(database)/documents/dogs/$(dogId)).data.members;
+      return members[0] == me() && !(resource.data.by in members);
+    }
 
     // users/{uid} — 쓰기는 본인만. 읽기는 본인 + 같은 개를 키우는 가족
     // (「오늘」 화면이 기록의 by 로 이름을 보여줘야 해서. 2026-10-07 — 찬보 PR #2 에서 막힌 지점)
+    // 🔴 2026-11-29 보안 점검 M1 · M4 — 칸 목록·길이를 정하고, users.dogs 에 「새로 붙이는」 개는 내가 실제로 멤버인 개만.
+    //    전엔 dogId 만 알면 내 dogs 에 적어 넣어 그 가족 전원의 users 문서(이름 · 다른 개 id · 자주 주는 음식)를 읽었고,
+    //    거기서 얻은 다른 개 id 로 또 다른 가족까지 이어졌다. 빼기(내 목록에서 빼기)는 언제나 된다.
+    //    붙이기는 arrayUnion 한 칸(맨 뒤)만 — 개 문서 members 에 내가 있어야 한다. 기존 데이터는 그대로 둬도 된다(백필 없음)
     match /users/{uid} {
       allow read: if signedIn() && (me() == uid || sharesDog());
-      allow write: if signedIn() && me() == uid;
+      allow create: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['displayName', 'dogs', 'createdAt', 'frequentFoodIds', 'hiddenFoodIds'])
+        && validUserFields(request.resource.data)
+        && (!('dogs' in request.resource.data) || request.resource.data.dogs == [])
+        && (!('createdAt' in request.resource.data) || request.resource.data.createdAt == request.time);
+      allow update: if signedIn() && me() == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'dogs', 'frequentFoodIds', 'hiddenFoodIds'])
+        && validUserFields(request.resource.data)
+        && validDogsChange(resource.data.get('dogs', []), request.resource.data.get('dogs', []));
+      allow delete: if signedIn() && me() == uid;
+    }
+    // 음식 id 목록 — 개수 500 · 이어 붙인 전체 길이로 크기를 묶는다 (규칙엔 반복문이 없어 칸마다 길이는 못 본다)
+    function validIdList(d, k) { return !(k in d) || (d[k] is list && d[k].size() <= 500 && d[k].join(',').size() <= 60000); }
+    function validUserFields(d) {
+      return (!('displayName' in d) || (d.displayName is string && d.displayName.size() <= 200))
+        && (!('dogs' in d) || (d.dogs is list && d.dogs.size() <= 50))
+        && validIdList(d, 'frequentFoodIds') && validIdList(d, 'hiddenFoodIds');
+    }
+    // dogs 바꾸기 — ① 그대로 ② 빼기만(새 목록이 옛 목록 안에) ③ 맨 뒤에 하나 붙이기(앞부분 그대로) + 그 개의 멤버가 나.
+    // 쓰기 「뒤」 상태(getAfter)로 본다 — 개 만들기와 목록 붙이기를 한 batch 로 해도 되게
+    function validDogsChange(before, after) {
+      return after == before
+        || before.hasAll(after)
+        || (after.size() == before.size() + 1
+            && after[after.size() - 1] is string
+            && after.removeAll([after[after.size() - 1]]) == before // 앞부분이 옛 목록 그대로 + 새 칸은 옛 목록에 없던 것
+            && me() in getAfter(/databases/$(database)/documents/dogs/$(after[after.size() - 1])).data.members);
     }
     // users/{uid}/pushTokens/{token} — 가족 알림 받을 기기 (2026-10-28 기능 3차 2). 본인만 읽고 쓰고 지운다.
     // 서버(notifyFamily)는 관리자 권한으로 읽는다. 문서 id 가 곧 FCM 토큰
@@ -27,8 +64,9 @@ service cloud.firestore {
         && request.resource.data.ua is string && request.resource.data.ua.size() <= 300;
     }
     // 내 users.dogs 와 상대 users.dogs 에 겹치는 개가 하나라도 있으면 가족.
-    // dogs 목록은 본인이 쓰는 값이라 완벽한 증명은 아니지만, 개 id 는 20자 난수라 남의 것을 알 방법이 없다.
-    // 더 엄격하게 하려면 dogs/{dogId}.memberNames 로 비정규화 — 데이터 모델이 바뀌어 보류
+    // 내 dogs 에는 내가 멤버인 개만 붙일 수 있다(위 validDogsChange · 2026-11-29 M1). 빠질 땐 화면(LeaveDog)·서버(removeFamily·deleteDog)가 같이 뺀다.
+    // 남는 노출: 지금 가족끼리는 서로의 다른 개 id·자주 주는 음식이 보인다 — 그 개를 읽을 길은 없다(멤버만).
+    // 더 줄이려면 dogs/{dogId}.memberNames 로 비정규화 — 데이터 모델·백필이 커서 보류 (2026-11-29 판단)
     function sharesDog() {
       return resource.data.get('dogs', []).hasAny(
         get(/databases/$(database)/documents/users/$(me())).data.get('dogs', []));
@@ -37,21 +75,39 @@ service cloud.firestore {
     // dogs/{dogId}
     match /dogs/{dogId} {
       allow read: if signedIn() && me() in resource.data.members;
-      // 새로 만들 땐 나 혼자만 멤버로
+      // 새로 만들 땐 나 혼자만 멤버로.
+      // 🔴 2026-11-29 보안 점검 L3 · M4 — 칸 목록을 정하고(모르는 칸에 900KB 넣기 막음), 초대 코드는 화면이 못 고른다.
+      //    전엔 남의 코드(스스로 나간 가족이 아는 코드)로 개를 새로 만들어 「코드가 겹쳐요」로 합류를 막을 수 있었다.
+      //    코드는 관리자가 「초대 코드 만들기」를 누를 때 서버(resetInviteCode)가 겹치지 않게 뽑는다. createdAt 은 서버 시간만
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['name', 'weightKg', 'birthYm', 'neutered', 'walkMinPerDay', 'breed', 'sex',
+                                                 'expectedAdultKg', 'members', 'createdAt', 'sample', 'dailyFeed', 'vetPlan'])
         && request.resource.data.members == [me()]
-        && request.resource.data.inviteCode is string
-        && request.resource.data.inviteCode.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.createdAt == request.time
+        && validDogName(request.resource.data.name)
+        && validBirthYm(request.resource.data.birthYm)
+        && request.resource.data.neutered is bool
+        && validWalkMin(request.resource.data.walkMinPerDay)
+        && (!('breed' in request.resource.data) || validBreed(request.resource.data.breed))
+        && (!('sample' in request.resource.data) || request.resource.data.sample == true)
         && request.resource.data.weightKg is number
         && request.resource.data.weightKg > 0 && request.resource.data.weightKg < 120
         // 2026-10-18 점검: 만들 때 엉터리 dailyFeed 를 넣으면 autoFeedTick 이 통째로 실패해 모든 가족의 자동 기록이 빠졌다
         && (!('dailyFeed' in request.resource.data) || validDailyFeed(request.resource.data.dailyFeed))
         && validSex(request.resource.data)
-        && validExpectedAdultKg(request.resource.data);
+        && validExpectedAdultKg(request.resource.data)
+        && validVetPlan(request.resource.data);
       // 멤버는 정보를 고칠 수 있지만 멤버 목록·초대 코드는 못 바꾼다 (합류는 서버가)
+      // 🔴 2026-11-29 보안 점검 M5 — 바꿀 수 있는 칸을 정한다. sample·createdAt·inviteCode·members·새 칸(ownerUid 같은)은 못 바꾼다.
+      //    바뀐 칸만 형식을 본다 — 옛 문서의 안 건드린 칸이 지금 형식과 달라도 고치기가 막히지 않게
       allow update: if signedIn() && me() in resource.data.members
-        && request.resource.data.members == resource.data.members
-        && request.resource.data.inviteCode == resource.data.inviteCode
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'weightKg', 'birthYm', 'neutered', 'walkMinPerDay',
+                                                                             'breed', 'sex', 'expectedAdultKg', 'dailyFeed', 'vetPlan'])
+        && (!dogChanged('name') || validDogName(request.resource.data.name))
+        && (!dogChanged('birthYm') || validBirthYm(request.resource.data.birthYm))
+        && (!dogChanged('neutered') || request.resource.data.neutered is bool)
+        && (!dogChanged('walkMinPerDay') || validWalkMin(request.resource.data.walkMinPerDay))
+        && (!('breed' in request.resource.data) || !dogChanged('breed') || validBreed(request.resource.data.breed))
         // 체중은 만들 때와 같은 범위 — 엉터리 값이면 가족 전원의 권장 열량이 깨진다 (2026-10-27)
         && request.resource.data.weightKg is number
         && request.resource.data.weightKg > 0 && request.resource.data.weightKg < 120
@@ -61,38 +117,64 @@ service cloud.firestore {
             || request.resource.data.dailyFeed == resource.data.get('dailyFeed', null)
             || validDailyFeed(request.resource.data.dailyFeed))
         && validSex(request.resource.data)
-        && validExpectedAdultKg(request.resource.data);
-      allow delete: if false; // 지난 개는 지우지 않는다 (스펙 3절)
+        && validExpectedAdultKg(request.resource.data)
+        && validVetPlan(request.resource.data);
+      // 「내 목록에서 빼기」는 서버 leaveDog 만 (2026-11-29 점검 B4) — 예전엔 여기서 화면이 members 를 직접 뺐는데,
+      // 자동 급여 주인(dailyFeed.setBy)·기록 알림이 정리되지 않아 나간 사람 이름으로 자동 기록이 계속 쌓였다. 그래서 화면 쓰기 허용 줄을 지웠다.
+      // (관리자 members[0] 는 서버에서도 못 빠진다 — 넘기기(transferManager) 또는 혼자면 deleteDog. 11/26 진기 결정 그대로)
+      // 화면에서는 못 지운다. 혼자 쓰는 강아지의 완전 삭제는 서버 deleteDog 이 하위 기록·병원 서류 파일까지 같이 지운다 (2026-11-26)
+      allow delete: if false;
 
       // 급여 기록 — 멤버만. 「누가 줬는지」는 본인으로만 적을 수 있다
       match /records/{recId} {
         allow read: if isMember(dogId);
+        // 🔴 2026-11-29 보안 점검 L1 · M4 — 칸 목록(auto·cancelled·source 같은 칸은 못 붙인다), 시각은 지금~7일 전만
+        //    (2099년 기록 하나면 reminderTick 「최근 3시간 기록 있음」에 계속 걸려 가족 알림이 멈췄다),
+        //    id 가 auto_ 로 시작하면 거부 (서버 자동 기록 자리 auto_날짜_끼니 를 미리 차지해 그 끼니 자동 기록을 막던 길)
         allow create: if isMember(dogId)
+          && !recId.matches('^auto_.*')
+          && request.resource.data.keys().hasOnly(['by', 'foodId', 'amountG', 'pieces', 'scoops', 'humanFoodId', 'at'])
           && request.resource.data.by == me()
+          && request.resource.data.foodId is string
+          && request.resource.data.foodId.size() >= 1 && request.resource.data.foodId.size() <= 100
+          && request.resource.data.at is timestamp
+          // 오프라인 기록은 기기 시계를 쓴다(B1). 시계가 조금 빠른 폰의 기록이 조용히 사라지지 않게 10분까지는 받는다
+          && request.resource.data.at <= request.time + duration.value(10, 'm')
+          && request.resource.data.at > request.time - duration.value(7, 'd')
           && request.resource.data.amountG is number
           && request.resource.data.amountG > 0 && request.resource.data.amountG <= 5000
           // 「개」로 적은 기록의 개수 — 표시용, 0 초과 100 이하 (2026-10-27 기능 2차 D)
           && (!('pieces' in request.resource.data) || (request.resource.data.pieces is number
               && request.resource.data.pieces > 0 && request.resource.data.pieces <= 100))
           && validHumanFoodId(request.resource.data)
-          && !('auto' in request.resource.data); // auto 는 서버만 붙인다
-        // 고칠 때도 양·개수 범위는 만들 때와 같이 (2026-10-27 — 고치기로 범위를 우회하던 길을 막음)
+          && validScoopCount(request.resource.data);
+        // 고칠 때도 양·개수 범위는 만들 때와 같이 (2026-10-27 — 고치기로 범위를 우회하던 길을 막음).
+        // 🔴 2026-11-29 L1 — 자동 기록은 by 본인(자동 급여를 켠 사람)도 이 길로 못 고친다 (auto 칸을 지운 뒤 삭제하던 길). 바꿀 수 있는 칸은 음식·양만
         allow update: if isMember(dogId) && resource.data.by == me() && request.resource.data.by == me()
+          && resource.data.get('auto', false) != true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foodId', 'amountG', 'pieces', 'scoops', 'humanFoodId'])
+          && request.resource.data.foodId is string
+          && request.resource.data.foodId.size() >= 1 && request.resource.data.foodId.size() <= 100
           && request.resource.data.amountG is number
           && request.resource.data.amountG > 0 && request.resource.data.amountG <= 5000
           && (!('pieces' in request.resource.data) || (request.resource.data.pieces is number
               && request.resource.data.pieces > 0 && request.resource.data.pieces <= 100))
           && validHumanFoodId(request.resource.data)
+          && validScoopCount(request.resource.data)
           && !('auto' in request.resource.data);
         // 자동 기록은 가족 누구나 「안 줬어요」 취소 표시만 할 수 있다 (다른 칸은 못 건드림)
         allow update: if isMember(dogId) && resource.data.auto == true
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled', 'cancelledBy', 'cancelledAt'])
           && request.resource.data.cancelled is bool
-          && request.resource.data.cancelledBy == me();
-        allow delete: if false; // 「안 줬어요」 취소는 기록에 표시로 남긴다
+          && request.resource.data.cancelledBy == me()
+          && request.resource.data.cancelledAt == request.time; // 2026-11-29 L1 — 아무 글자나 넣던 칸. 화면은 serverTimestamp()
+        // 직접 남긴 기록은 남긴 본인이 「잘못 기록했어요」로 아예 지운다 (2026-11-19 진기 — 취소 표시가 쌓이면 목록이 너무 길어짐).
+        // 자동 기록은 지우지 않는다 — 「안 줬어요」 취소 표시로 남긴다 (지우면 가족이 무엇이 취소됐는지 못 본다)
+        allow delete: if isMember(dogId) && resource.data.by == me() && resource.data.get('auto', false) != true;
       }
 
-      // 체중 기록 (2026-10-27 기능 2차 C) — 멤버만. 잰 사람은 본인, 시각은 서버 시간, 키는 셋만. 고치기·지우기 없음
+      // 체중 기록 (2026-10-27 기능 2차 C) — 멤버만. 잰 사람은 본인, 시각은 서버 시간, 키는 셋만.
+      // 고치기·지우기는 남긴 본인만 (2026-11-25). 고칠 땐 kg 만 바뀌고(at·by·다른 칸 그대로) 범위는 만들 때와 같다
       match /weights/{weightId} {
         allow read: if isMember(dogId);
         allow create: if isMember(dogId)
@@ -101,10 +183,15 @@ service cloud.firestore {
           && request.resource.data.kg is number
           && request.resource.data.kg > 0 && request.resource.data.kg < 120
           && request.resource.data.at == request.time;
-        allow update, delete: if false;
+        allow update: if isMember(dogId) && resource.data.by == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kg'])
+          && request.resource.data.kg is number
+          && request.resource.data.kg > 0 && request.resource.data.kg < 120;
+        allow delete: if isMember(dogId) && (resource.data.by == me() || leaverByManager(dogId)); // 2026-11-29 M2 — 빠진 사람 것은 관리자도
       }
 
-      // 산책 기록 (2026-10-28 기능 3차 3) — 체중 기록과 같은 모양. 분은 0 초과 600 이하. 고치기·지우기 없음
+      // 산책 기록 (2026-10-28 기능 3차 3) — 체중 기록과 같은 모양. 분은 0 초과 600 이하.
+      // 고치기·지우기는 남긴 본인만 (2026-11-25). 고칠 땐 minutes 만, 범위는 만들 때와 같다
       match /walks/{walkId} {
         allow read: if isMember(dogId);
         allow create: if isMember(dogId)
@@ -113,8 +200,96 @@ service cloud.firestore {
           && request.resource.data.minutes is number
           && request.resource.data.minutes > 0 && request.resource.data.minutes <= 600
           && request.resource.data.at == request.time;
-        allow update, delete: if false;
+        allow update: if isMember(dogId) && resource.data.by == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['minutes'])
+          && request.resource.data.minutes is number
+          && request.resource.data.minutes > 0 && request.resource.data.minutes <= 600;
+        allow delete: if isMember(dogId) && (resource.data.by == me() || leaverByManager(dogId)); // 2026-11-29 M2 — 빠진 사람 것은 관리자도
       }
+
+      // 예방접종 기록 (2026-11-25 멘토 요청) — 체중·산책과 같은 모양. 날짜는 보호자가 고르는 「맞은 날」이라 서버 시간이 아니라 YYYY-MM-DD 글자.
+      // vaccineId 는 shared/vaccines.ts VACCINE_IDS 고정 목록만. nextDue = 병원이 정해 준 다음 날(선택). 메모 100자.
+      // 고치기·지우기는 남긴 본인만. 고칠 땐 vaccineId·at·nextDue·memo 만 (by·createdAt 그대로)
+      // 알림을 보냈다는 표시(vaccineNotices)는 서버(vaccineTick)만 쓴다 — 블록이 없어서 사용자는 못 읽고 못 쓴다
+      match /vaccines/{vacId} {
+        allow read: if isMember(dogId);
+        allow create: if isMember(dogId)
+          && request.resource.data.keys().hasOnly(['vaccineId', 'at', 'nextDue', 'memo', 'by', 'createdAt'])
+          && request.resource.data.by == me()
+          && request.resource.data.createdAt == request.time
+          && validVaccineDose(request.resource.data);
+        allow update: if isMember(dogId) && resource.data.by == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['vaccineId', 'at', 'nextDue', 'memo'])
+          && validVaccineDose(request.resource.data);
+        allow delete: if isMember(dogId) && (resource.data.by == me() || leaverByManager(dogId)); // 2026-11-29 M2 — 빠진 사람 것은 관리자도
+      }
+
+      // 숟가락 무게 (2026-11-16 인터뷰 근거 기능 2) — 문서 id = foodId. 집마다 숟가락이 달라 공용 foods 가 아니라 강아지(=가족) 아래.
+      // 멤버 누구나 다시 잴 수 있다(덮어쓰기). 지우기 없음. g 은 간식 1개 무게와 같은 범위
+      match /scoops/{foodId} {
+        allow read: if isMember(dogId);
+        allow create, update: if isMember(dogId)
+          && foodId.size() <= 100
+          && request.resource.data.keys().hasOnly(['grams', 'by', 'at'])
+          && request.resource.data.by == me()
+          && request.resource.data.grams is number
+          && request.resource.data.grams >= 0.1 && request.resource.data.grams <= 500
+          && request.resource.data.at == request.time;
+        allow delete: if false;
+      }
+
+      // 병원 기록 (2026-11-25 검진 결과지·진단서 보관, 경진대회 심사위원 제안) — 멤버(가족)만 읽는다. 올린 본인만 고치고 지운다.
+      // 파일은 Storage vetDocs/{dogId}/{docId}/file.jpg|pdf (storage.rules) — storagePath 는 그 둘 중 하나로만.
+      // 🔴 서류에 적힌 것을 옮긴 칸만 받는다. 진단명·검사 수치 칸은 없다 (CLAUDE.md). 범위·길이는 shared/vetDocs.ts 와 같게
+      match /vetDocs/{docId} {
+        function ymd(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
+        function optText(m, k, max) { return !(k in m) || (m[k] is string && m[k].size() >= 1 && m[k].size() <= max); }
+        function validExtracted(d) {
+          return !('extracted' in d) || (d.extracted is map
+            && d.extracted.keys().hasOnly(['weightKg', 'bodyCondition', 'prescriptionFood', 'dailyAmountG', 'nextVisit', 'notes'])
+            && (!('weightKg' in d.extracted) || (d.extracted.weightKg is number && d.extracted.weightKg > 0 && d.extracted.weightKg < 120))
+            && optText(d.extracted, 'bodyCondition', 20)
+            && optText(d.extracted, 'prescriptionFood', 100)
+            && (!('dailyAmountG' in d.extracted) || (d.extracted.dailyAmountG is number && d.extracted.dailyAmountG > 0 && d.extracted.dailyAmountG <= 5000))
+            && (!('nextVisit' in d.extracted) || ymd(d.extracted.nextVisit))
+            && optText(d.extracted, 'notes', 200));
+        }
+        function validVetDoc(d) {
+          return d.keys().hasOnly(['kind', 'date', 'clinic', 'storagePath', 'by', 'createdAt', 'extracted'])
+            && d.kind in ['검진 결과지', '진단서', '처방전', '기타']
+            && ymd(d.date)
+            && optText(d, 'clinic', 60)
+            && d.storagePath in ['vetDocs/' + dogId + '/' + docId + '/file.jpg', 'vetDocs/' + dogId + '/' + docId + '/file.pdf']
+            && validExtracted(d);
+        }
+        allow read: if isMember(dogId);
+        allow create: if isMember(dogId) && validVetDoc(request.resource.data)
+          && request.resource.data.by == me()
+          && request.resource.data.createdAt == request.time;
+        // 고칠 땐 종류·날짜·병원·옮긴 항목만 (파일·올린 사람·시각은 그대로)
+        allow update: if isMember(dogId) && resource.data.by == me()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kind', 'date', 'clinic', 'extracted'])
+          && validVetDoc(request.resource.data);
+        allow delete: if isMember(dogId) && (resource.data.by == me() || leaverByManager(dogId)); // 2026-11-29 M2 — 빠진 사람 것은 관리자도
+      }
+    }
+
+    // 기록 잊었을 때 알림 (2026-11-16 인터뷰 근거 기능 3) — reminders/{uid}_{dogId}. 본인 것만, 그 강아지 멤버일 때만.
+    // 서버(reminderTick)가 매시 hours array-contains 지금 시각으로 찾는다. 끄기 = 지우기
+    match /reminders/{id} {
+      // 읽기는 id 로 — 아직 안 켠(문서 없는) 사람도 「꺼져 있음」을 읽을 수 있어야 한다
+      allow read: if signedIn() && id.matches('^' + me() + '_.+$');
+      allow delete: if signedIn() && resource.data.uid == me();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'dogId', 'hours', 'updatedAt'])
+        && request.resource.data.uid == me()
+        && request.resource.data.dogId is string
+        && id == me() + '_' + request.resource.data.dogId
+        && isMember(request.resource.data.dogId)
+        && request.resource.data.hours is list
+        && request.resource.data.hours.size() >= 1 && request.resource.data.hours.size() <= 3
+        && request.resource.data.hours.hasOnly([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23])
+        && request.resource.data.updatedAt == request.time;
     }
 
     // foods/{foodId} — 공용. 로그인하면 누구나 읽고, 새 제품을 추가할 수 있다
@@ -125,6 +300,7 @@ service cloud.firestore {
       allow create: if signedIn()
         && request.resource.data.createdBy == me()
         && me() != 'official'
+        && request.resource.data.createdAt == request.time // 2026-11-29 L4 — 등록 시각은 서버 시간만 (화면은 serverTimestamp())
         && validFood(request.resource.data);
       // 오타 수정은 올린 사람만. 고칠 때도 만들 때와 같은 검사 — 공용이라 엉터리 숫자가 다른 가족 계산에 들어간다 (2026-10-18 점검)
       // 공식 제품은 아무도 화면에서 고칠 수 없다 (createdBy 가 "official" 이라 누구의 uid 와도 안 맞음 + 아래 줄로 한 번 더)
@@ -135,12 +311,41 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // 개 정보 칸 모양 (2026-11-29 보안 점검 M4 · M5) — 화면 DogForm 과 같은 선보다 조금 넉넉하게 (예시 강아지 「포미 (예시)」 포함)
+    function dogChanged(k) { return k in request.resource.data.diff(resource.data).affectedKeys(); }
+    function validDogName(v) { return v is string && v.size() >= 1 && v.size() <= 40; }
+    // 생년월 (점검 B8) — YYYY-MM, 30년 전 해부터 올해까지 (1970-01 이 들어가 「56살」로 보였다)
+    function validBirthYm(v) {
+      return v is string && v.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+        && int(v.split('-')[0]) >= request.time.year() - 30
+        && int(v.split('-')[0]) <= request.time.year() + 1; // 서버는 UTC — 1월 1일 새벽(서울)엔 서버가 아직 작년이다
+    }
+    // 하루 산책 분 (B8) — 0~600 (산책 기록 한 번의 상한과 같다)
+    function validWalkMin(v) { return v is number && v >= 0 && v <= 600; }
+    function validBreed(v) { return v is string && v.size() <= 60; }
+
+    // 병원에서 받은 하루 양 (선택) — 있으면 제품 id 와 g 만. 홈 기준(분모)이 되므로 엉터리 값을 막는다 (2026-11-16 인터뷰 근거 기능 1)
+    function validVetPlan(d) {
+      return !('vetPlan' in d) || (d.vetPlan is map && d.vetPlan.keys().hasOnly(['foodId', 'amountG'])
+        && d.vetPlan.foodId is string && d.vetPlan.foodId.size() >= 1 && d.vetPlan.foodId.size() <= 100
+        && d.vetPlan.amountG is number && d.vetPlan.amountG > 0 && d.vetPlan.amountG <= 5000);
+    }
+    // 숟가락으로 적은 기록의 숟가락 수 (선택, 표시용) — 개수와 같은 범위 (2026-11-16 인터뷰 근거 기능 2)
+    function validScoopCount(d) { return !('scoops' in d) || (d.scoops is number && d.scoops > 0 && d.scoops <= 100); }
     // 성별 (선택) — 있으면 두 값 중 하나. 만들 때·고칠 때 같이 (2026-10-28 기능 3차 4)
     function validSex(d) { return !('sex' in d) || d.sex in ['male', 'female']; }
     // 사람 음식 품목 id (선택, 표시용) — 있으면 문자열 60자 이하 (2026-10-30 기능 4차 D)
     function validHumanFoodId(d) { return !('humanFoodId' in d) || (d.humanFoodId is string && d.humanFoodId.size() <= 60); }
     // 예상 성체 체중 (선택) — 있으면 숫자 0.5~100. 성장기 권장 열량 계산에 들어가므로 엉터리 값을 막는다 (2026-10-30 기능 4차 C)
     function validExpectedAdultKg(d) { return !('expectedAdultKg' in d) || (d.expectedAdultKg is number && d.expectedAdultKg >= 0.5 && d.expectedAdultKg <= 100); }
+    // 예방접종 기록 한 장 (2026-11-25) — 백신 id 는 고정 목록, 날짜는 YYYY-MM-DD (2000~2099년, 달 01~12, 일 01~31 — 없는 날 2/30 은 화면·서버 계산이 버린다)
+    function validYmd(s) { return s is string && s.matches('^20[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'); }
+    function validVaccineDose(d) {
+      return d.vaccineId in ['dhpp', 'rabies', 'lepto', 'kennel', 'influenza', 'corona']
+        && validYmd(d.at)
+        && (!('nextDue' in d) || validYmd(d.nextDue))
+        && (!('memo' in d) || (d.memo is string && d.memo.size() <= 100));
+    }
 
     // dailyFeed — 양·끼니·정시·설정한 사람(본인). 자동 기록의 「누가 줬는지」가 setBy 라서 남의 uid 를 못 넣게
     function validDailyFeed(f) {
@@ -158,7 +363,7 @@ service cloud.firestore {
     function validFood(d) {
       return d.keys().hasOnly(['kind', 'productName', 'nameKey', 'brand', 'target',
                                'crudeProtein', 'crudeFat', 'crudeFiber', 'crudeAsh', 'moisture',
-                               'kcalPerKg', 'kcalEstimated', 'toxic', 'createdBy', 'createdAt', 'gramsPerPiece'])
+                               'kcalPerKg', 'kcalEstimated', 'toxic', 'createdBy', 'createdAt', 'gramsPerPiece', 'nameTokens'])
         && d.kind in ['feed', 'treat', 'human']
         && d.productName is string && d.productName.size() >= 1 && d.productName.size() <= 100
         // 🔴 nameKey 가 제품명과 안 맞으면 재사용 검색에서 영원히 안 잡힌다 — 저장 시점에 막는다 (2026-10-05)
@@ -171,7 +376,17 @@ service cloud.firestore {
         // 지방 100% 가 약 8,500 kcal/kg — 9,000 을 넘는 사료 열량은 읽기·입력 오류다 (shared/nutrition.ts 와 같은 선)
         && optNumber(d, 'kcalPerKg', 1, 9000) && optNumber(d, 'kcalEstimated', 1, 9000)
         // 1개 무게 g — 간식 「개」 단위 (2026-10-27 기능 2차 D). 고치기는 위 foods update 규칙대로 등록한 사람만
-        && optNumber(d, 'gramsPerPiece', 0.1, 500);
+        && optNumber(d, 'gramsPerPiece', 0.1, 500)
+        && validNameTokens(d);
+    }
+    // 낱말 검색용 (2026-11-25) — shared/foodKey.ts foodNameTokens() 결과. 규칙 언어엔 반복문이 없어 같은 계산은 못 하고
+    // 「목록 · 200개 이하(NAME_TOKENS_MAX) · 첫 칸이 문자열」만 본다. 옛 문서·사람 음식엔 없어도 된다.
+    // 🔴 2026-11-29 보안 점검 M4 — 뒤 칸에 900KB 를 넣을 수 있었다. 전체를 이어 붙인 길이로 묶는다:
+    //    200개 × 12자(NAME_TOKEN_MAX_LEN) = 2400 (칸 하나하나의 모양은 반복문이 없어 못 본다 — 전체 크기만 묶는다)
+    function validNameTokens(d) {
+      return !('nameTokens' in d) || (d.nameTokens is list && d.nameTokens.size() <= 200
+        && d.nameTokens.join('').size() <= 2400
+        && (d.nameTokens.size() == 0 || (d.nameTokens[0] is string && d.nameTokens[0].size() <= 12)));
     }
 
     // 같은 제품 찾기용 키 — shared/foodKey.ts foodNameKey() 와 똑같이 (소문자, 영문·숫자·한글만). 둘 중 하나를 바꾸면 다른 쪽도
@@ -191,6 +406,13 @@ service cloud.firestore {
         && request.resource.data.path.size() <= 200
         && request.resource.data.createdAt == request.time;
       allow read, update, delete: if false;
+    }
+
+    // callLab/{id} — AI 전화 실험실 대화 기록 (A5-2 · 2026-11-27, 운영자 실험 기능). 본인 것만 읽고 지운다.
+    // 쓰기는 서버 함수(callLabTurn)만 — 허용 uid 목록(functions/src/callLabConfig.ts)을 한 곳에서 강제하려고 규칙으로는 아무도 못 쓰게.
+    match /callLab/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == me();
+      allow create, update: if false;
     }
 
     // usage/{uid}/days/{day} — 서버 함수만 쓴다. 본인은 오늘 몇 장 남았는지 읽기만

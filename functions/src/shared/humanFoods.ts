@@ -21,7 +21,8 @@ export type HumanFood = {
   source: { title: string; url: string; itemName: string | null; version: string };
   /** toxicFoods.ts 의 id — 있으면 고르는 순간 경고. 조사 파일은 위험 식품 이름(「포도·건포도」)으로 줘도 되고, 여기서 id 로 바꾼다 */
   toxicId?: string;
-  /** 사실 한 줄 (어느 항목으로 대체했는지 등) */
+  /** 화면 「열량 출처」 옆에 붙는 사용자용 사실 한 줄 (해요체 — 「마른 상태(조리 전) 무게 기준이에요」).
+   *  🔴 조사 메모(파일 이름 · 「앱」 · 「바꿔도 됨」 같은 내부 말)는 JSON 의 devNote 칸에 — devNote 는 여기로 옮기지 않아 화면에 안 나간다 (11/29 점검 M9) */
   note?: string;
 };
 
